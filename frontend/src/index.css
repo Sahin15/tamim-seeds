@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #1b4332;
+  --color-forest-dark: #081c15;
+  --color-leaf: #2d6a4f;
+  --color-leaf-bright: #40916c;
+  --color-gold: #f4c430;
+  --color-gold-hover: #e0b020;
+  --color-canvas: #f7faf7;
+  --color-ink: #14201a;
+  --color-ink-muted: #5c6b63;
+  --color-line: #d8e2dc;
+  --color-danger: #b00020;
+  --color-surface: #ffffff;
+
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply m-0 min-h-dvh overflow-x-hidden bg-canvas font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  #root {
+    @apply min-h-dvh overflow-x-hidden;
+  }
+
+  img,
+  video,
+  svg {
+    @apply max-w-full;
+  }
+
+  a {
+    @apply text-inherit no-underline;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    @apply touch-manipulation;
+    font: inherit;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-gold) 40%, white);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .safe-px {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

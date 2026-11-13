@@ -1,0 +1,12 @@
+{
+  "name": "tamimseeds",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev:backend": "npm run dev --silent --prefix backend",
+    "dev:frontend": "npm run dev --silent --prefix frontend",
+    "build:frontend": "npm run build --silent --prefix frontend",
+    "seed": "npm run seed --silent --prefix backend",
+    "verify": "npm run verify --silent --prefix backend"
+  }
+}

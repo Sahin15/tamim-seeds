@@ -1,0 +1,20 @@
+/** Representative India pincodes for serviceability + COD + EDD. */
+export const SEED_PINCODES = [
+  { pincode: '110001', city: 'New Delhi', state: 'Delhi', zone: 'metro', etdDays: 3, serviceable: true, codAvailable: true },
+  { pincode: '400001', city: 'Mumbai', state: 'Maharashtra', zone: 'metro', etdDays: 3, serviceable: true, codAvailable: true },
+  { pincode: '560001', city: 'Bengaluru', state: 'Karnataka', zone: 'metro', etdDays: 3, serviceable: true, codAvailable: true },
+  { pincode: '600001', city: 'Chennai', state: 'Tamil Nadu', zone: 'metro', etdDays: 3, serviceable: true, codAvailable: true },
+  { pincode: '700001', city: 'Kolkata', state: 'West Bengal', zone: 'metro', etdDays: 4, serviceable: true, codAvailable: true },
+  { pincode: '500001', city: 'Hyderabad', state: 'Telangana', zone: 'metro', etdDays: 3, serviceable: true, codAvailable: true },
+  { pincode: '411001', city: 'Pune', state: 'Maharashtra', zone: 'metro', etdDays: 3, serviceable: true, codAvailable: true },
+  { pincode: '380001', city: 'Ahmedabad', state: 'Gujarat', zone: 'metro', etdDays: 4, serviceable: true, codAvailable: true },
+  { pincode: '422001', city: 'Nashik', state: 'Maharashtra', zone: 'regional', etdDays: 5, serviceable: true, codAvailable: true },
+  { pincode: '302001', city: 'Jaipur', state: 'Rajasthan', zone: 'regional', etdDays: 5, serviceable: true, codAvailable: true },
+  { pincode: '226001', city: 'Lucknow', state: 'Uttar Pradesh', zone: 'regional', etdDays: 5, serviceable: true, codAvailable: true },
+  { pincode: '800001', city: 'Patna', state: 'Bihar', zone: 'regional', etdDays: 6, serviceable: true, codAvailable: true },
+  { pincode: '751001', city: 'Bhubaneswar', state: 'Odisha', zone: 'regional', etdDays: 6, serviceable: true, codAvailable: true },
+  { pincode: '781001', city: 'Guwahati', state: 'Assam', zone: 'ne_jk', etdDays: 8, serviceable: true, codAvailable: false },
+  { pincode: '793001', city: 'Shillong', state: 'Meghalaya', zone: 'ne_jk', etdDays: 9, serviceable: true, codAvailable: false },
+  { pincode: '190001', city: 'Srinagar', state: 'Jammu and Kashmir', zone: 'ne_jk', etdDays: 9, serviceable: true, codAvailable: false },
+  { pincode: '999999', city: 'Unserviceable', state: 'NA', zone: 'rest', etdDays: 10, serviceable: false, codAvailable: false },
+]
