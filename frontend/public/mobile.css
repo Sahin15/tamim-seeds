@@ -1,0 +1,53 @@
+.mobile-tabs, #mobile-total { display:none }
+[hidden] { display:none !important }
+@media (max-width: 639px) {
+  :root { --dock:calc(64px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom:calc(var(--dock) + 82px) }
+  body { padding-bottom:var(--dock); -webkit-tap-highlight-color:transparent }
+  body:has(#order:not([hidden])) { padding-bottom:calc(var(--dock) + 72px) }
+  body:has(#order:not([hidden])) #cart-status { bottom:calc(var(--dock) + 84px) }
+  header > div:first-child, header nav[aria-label="Main"], header > div > a[href="/cart/"]:not(#cart-status) { display:none }
+  header > div:nth-child(2) { padding:6px 12px; gap:8px; flex-wrap:nowrap }
+  header a[aria-label] img { width:72px; height:64px; max-width:none }
+  header form[role="search"] { padding-left:12px; min-width:0; flex:1 }
+  header input { font-size:16px }
+  .mobile-tabs {
+    position:fixed; bottom:0; left:0; right:0; z-index:45; display:grid; grid-template-columns:repeat(5,1fr);
+    height:var(--dock); padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -4px 20px #081c1512; border-top:1px solid #e0ebe2; background:white
+  }
+  .mobile-tabs a {
+    position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; font-size:12px; font-weight:600; color:#46574d; border-radius:14px
+  }
+  .mobile-tabs a[aria-current] { color:#13442d; background:#e6f1e6; font-weight:800 }
+  #mobile-count { position:absolute; top:0; left:55%; background:#f4c430; border-radius:20px; min-width:18px; padding:0 4px; text-align:center; color:#132a1a }
+  #cart-status { bottom:calc(var(--dock) + 10px); left:12px; right:12px; text-align:center; max-width:none }
+  main > .px-5, main > section > .px-5 { padding-inline:14px }
+  main > .py-12 { padding-block:24px }
+  main h1 { font-size:clamp(1.8rem,8vw,2.35rem) }
+  main h2.text-3xl { font-size:1.45rem }
+  .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .product-grid .card-info { padding:10px 10px 5px; align-items:flex-start }
+  .product-grid .card-info h3 { font-size:16px; line-height:1.2 }
+  .product-grid .card-info svg,.product-grid .card-info p,.product-grid [data-add] svg { display:none }
+  .product-grid article > div:last-child { padding:10px }
+  .product-grid [data-picker] > div { display:block; margin-bottom:6px }
+  .product-grid [data-picker] span { display:block; font-size:12px }
+  .product-grid [data-price] { font-size:19px }
+  .product-grid select { padding:6px 2px; height:44px; font-size:14px; margin-bottom:8px }
+  .product-grid [data-add] { padding:8px 3px; font-size:15px; min-height:44px }
+  .product-grid article:last-child:nth-child(odd) { grid-column:1/-1 }
+  [data-row] { padding:12px; gap:10px }
+  [data-row] img { width:48px }
+  [data-row] > div:first-of-type { min-width:105px }
+  [data-row] button[data-change="remove"] { margin:0; min-height:40px }
+  .checkout-bar { position:fixed; left:0; right:0; bottom:var(--dock); display:flex; gap:8px; justify-content:space-between; align-items:center; background:#1b4332; padding:9px 12px; z-index:40 }
+  #mobile-total { display:block; font-size:18px; font-weight:800 }
+  #mobile-total::before { content:"Est. total"; display:block; font-size:12px; font-weight:500 }
+  #checkout { font-size:15px; padding:12px 10px; flex:1 }
+  a:active,button:active { opacity:.78 }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto }
+  * { transition:none !important }
+}

@@ -6,7 +6,15 @@
   const checkout = byId('checkout')
   const status = byId('cart-status')
   let timer
+  const narrow = matchMedia('(max-width: 639px)')
+  function compactPacks() {
+    for (const option of document.querySelectorAll('.product-grid option')) {
+      option.textContent = option.dataset.label + (narrow.matches ? '' : ' · ' + money(Number(option.dataset.paise)))
+    }
+  }
   const money = paise => '₹' + (paise / 100).toLocaleString('en-IN')
+  compactPacks()
+  narrow.addEventListener('change', compactPacks)
   function updatePrices() {
     for (const picker of document.querySelectorAll('[data-picker]')) {
       const selected = picker.querySelector('select').selectedOptions[0]
@@ -26,6 +34,8 @@
   function refresh() {
     const total = Object.values(cart).reduce((sum, n) => sum + n, 0)
     byId('cart-count').textContent = total
+    byId('mobile-count').hidden = !total
+    byId('mobile-count').textContent = total
     if (!checkout) return
     const lines = []
     let subtotal = 0
@@ -45,6 +55,7 @@
     byId('order').hidden = !lines.length
     byId('summary').textContent = total + (total === 1 ? ' item' : ' items') + ' in your cart'
     byId('total').textContent = money(subtotal)
+    byId('mobile-total').textContent = money(subtotal)
     const message = ['Hello Tamim Seeds, I would like to order:', ...lines,
       'Estimated total before delivery: ' + money(subtotal),
       pin.value ? 'Delivery PIN: ' + pin.value : '',

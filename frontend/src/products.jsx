@@ -91,11 +91,11 @@ export function ProductLinks({ crop, group, omit, featured, searchable }) {
   return <section className="my-8" id={searchable ? 'products' : undefined}>
     <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{featured ? 'Featured seeds' : omit ? 'More in this category' : crop || group ? 'Products' : 'All products'}</h2>
     {searchable && <a href="/shop/#products" id="reset-search" hidden className="underline">Clear search and see all seeds</a>}
-    <div className={'mt-5 grid gap-4 '+(crop ? '' : 'sm:grid-cols-2 lg:grid-cols-3')}>
+    <div className={'mt-5 grid gap-4 '+(crop ? '' : 'product-grid sm:grid-cols-2 lg:grid-cols-3')}>
       {list.map(p => <article key={p.url} data-search={p.title+' '+groups[p.group][0]+' '+p.use} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-leaf hover:shadow-lg">
         <a href={p.url} className="flex-1">
         <Art item={p}/>
-        <div className="flex items-center justify-between gap-2 p-5"><div><h3 className="text-xl font-bold text-forest">{p.title}</h3><p className="text-ink-muted">{p.use}</p></div>
+        <div className="card-info flex items-center justify-between gap-2 p-5"><div><h3 className="text-xl font-bold text-forest">{p.title}</h3><p className="text-ink-muted">{p.use}</p></div>
         <ArrowRight size={20} className="shrink-0"/></div></a>
         <div className="px-4 pb-4"><Add item={p}/></div>
       </article>)}
@@ -164,7 +164,7 @@ function Cart() {
           <input id="pin" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" className="mt-2 w-full rounded-xl bg-white p-3 text-ink" placeholder="6 digits"/>
         </label>
         <p>Send your order in WhatsApp. The team will confirm stock, prices and delivery. No payment is taken here.</p>
-        <a id="checkout" className="block rounded-full bg-gold px-4 py-3 text-center font-bold text-forest-dark">Place order on WhatsApp</a>
+        <div className="checkout-bar"><span id="mobile-total"/><a id="checkout" className="block rounded-full bg-gold px-4 py-3 text-center font-bold text-forest-dark">Place order on WhatsApp</a></div>
         <a href="/contact/" className="block text-center underline">Contact the team</a>
       </aside>
     </div>
