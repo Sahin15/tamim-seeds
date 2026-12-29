@@ -13,10 +13,14 @@ label{display:block;flex:1;min-width:100px;font-weight:600}input,select,textarea
 button,summary{cursor:pointer;font-weight:650}button{width:auto;background:#174b33;color:white;border:0;padding-inline:18px}button:disabled{opacity:.55}
 details form{padding:0;border:0}.gold{background:#f4c430;color:#153b2a}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 #notice:not(:empty){position:sticky;top:4px;background:#fff5cb;padding:12px;border-radius:10px;z-index:2}
-#list form{display:grid;gap:12px;align-items:center;grid-template-columns:1fr 2fr auto}
+.danger{background:#fff1ef;color:#9f2319}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:14px;padding:10px}
+#list form{display:grid;gap:12px;align-items:center;grid-template-columns:1fr 1.7fr 1fr}
+#list img{width:65px;height:55px;object-fit:cover;border-radius:10px}
+#preview{width:160px;height:120px;object-fit:contain;border-radius:10px}
+#reset-wrap input{width:auto}details{scroll-margin-top:65px}
 @media(max-width:650px){#list form{display:block}button{margin-bottom:0}h2{margin-bottom:10px}}
 </style>
-<script defer src="/admin/manage.js"></script></head><body>
+<script defer src="/admin/manage.js?v=2"></script></head><body>
 <header><img src="/tamim-seeds.jpg" alt="Tamim Seeds"><a href="/">View store ↗</a><button id="logout" hidden>Sign out</button></header>
 <main><div role="status" id="notice"></div>
 <form id="login" method="post" hidden><h1>Admin sign in</h1>
@@ -30,8 +34,10 @@ details form{padding:0;border:0}.gold{background:#f4c430;color:#153b2a}.row{disp
 <label>Product name<input required name="title" maxlength="75" placeholder="Example: Carrot seeds"></label>
 <label>Category<select name="group"><option value="vegetables">Vegetables</option><option value="herbs">Herbs and greens</option><option value="fruits">Melons</option><option value="flowers">Flowers</option><option value="field">Field crops</option><option value="kits">Garden kits</option></select></label>
 <label>Description<textarea required maxlength="500" name="description"></textarea></label>
-<label>Product photo (optional, up to 1.5 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
-<div id="packs"></div><div class="bar"><button type="button" id="more" class="gold">＋ Pack size</button><button>Publish product</button></div>
+<img id="preview" hidden alt="Product photo preview">
+<label>Product photo (JPEG, PNG or WebP, up to 1.5 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+<label id="reset-wrap" hidden><input type="checkbox" name="resetPhoto"> Restore default image</label>
+<div id="packs"></div><div class="bar"><button type="button" id="more" class="gold">＋ Pack size</button><button type="button" id="cancel" class="danger">Cancel</button><button id="publish">Publish product</button></div>
 </form></details>
 <label>Search products<input id="filter" type="search" placeholder="Type a name"></label>
 <div id="list"></div></section>

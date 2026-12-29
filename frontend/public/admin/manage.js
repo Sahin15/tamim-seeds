@@ -1,6 +1,38 @@
 const el = id => document.getElementById(id)
 const login = el('login'), editor = el('editor'), notice = el('notice')
 let version
+let editing, previewURL
+const create = el('create')
+const fallback = item => item.slug.startsWith('new-') ? '/tamim-seeds.jpg' : '/crops/'+item.slug+'.jpg'
+const photoURL = item => item.image ? '/.netlify/functions/catalog?image='+(item.imageKey || item.slug) : fallback(item)
+function preview() {
+  if (previewURL) URL.revokeObjectURL(previewURL)
+  const file = create.elements.photo.files[0]
+  previewURL = file && URL.createObjectURL(file)
+  el('preview').hidden = !file && !editing
+  if (!el('preview').hidden) el('preview').src = previewURL || (create.elements.resetPhoto.checked ? fallback(editing) : photoURL(editing))
+}
+create.elements.photo.onchange=()=>{ create.elements.resetPhoto.checked=false; preview() }
+create.elements.resetPhoto.onchange=()=>{ create.elements.photo.value=''; preview() }
+function openEditor(item) {
+  editing=item
+  create.reset()
+  el('packs').replaceChildren()
+  el('new').querySelector('summary').textContent=item ? 'Edit '+item.title : '＋ Add product'
+  el('publish').textContent=item ? 'Save changes' : 'Publish product'
+  el('reset-wrap').hidden=!item?.image
+  if (item) {
+    for (const key of ['title','group','description']) create.elements[key].value=item[key]
+    item.packs.forEach(addPack)
+  } else addPack()
+  preview()
+  el('new').open=!!item
+  if (item) {
+    el('new').scrollIntoView()
+    create.elements.title.focus({preventScroll:true})
+  }
+}
+el('cancel').onclick=()=>openEditor(null)
 function signedIn(ok) {
   login.hidden = ok
   editor.hidden = el('logout').hidden = !ok
@@ -32,15 +64,18 @@ function field(label,type,value='') {
   return wrap
 }
 const paise = input => Math.round(input.valueAsNumber*100)
-function addPack() {
+function addPack(pack) {
   const row = document.createElement('div')
   row.className = 'row'
-  row.append(field('Pack size','text'),field('Price (₹)','number'))
-  if (el('packs').childElementCount) {
+  row.append(field('Pack size','text',pack?.label),field('Price (₹)','number',pack ? pack.paise/100 : ''))
+  {
     const remove=document.createElement('button')
     remove.type='button'
     remove.textContent='Remove'
-    remove.onclick=()=>{ row.remove(); el('more').hidden=false }
+    remove.onclick=()=>{
+      if (el('packs').childElementCount===1) return alert('Keep at least one pack size.')
+      row.remove(); el('more').hidden=false
+    }
     row.append(remove)
   }
   el('packs').append(row)
@@ -61,11 +96,37 @@ async function load() {
     fields.className='row'
     for (const pack of item.packs) fields.append(field(pack.label+' (₹)','number',pack.paise/100))
     save.textContent='Save prices'
-    form.append(heading,fields,save)
+    const identity=document.createElement('div'), thumb=document.createElement('img')
+    thumb.alt=''
+    thumb.src=photoURL(item)
+    thumb.loading='lazy'
+    identity.append(thumb,heading)
+    const actions=document.createElement('div'), edit=document.createElement('button'), del=document.createElement('button')
+    actions.className='actions'
+    edit.type=del.type='button'
+    edit.textContent='Edit'
+    edit.className='gold'
+    edit.onclick=()=>openEditor(item)
+    del.textContent='Delete'
+    del.className='danger'
+    del.onclick=()=>{
+      if (!confirm('Delete “'+item.title+'” and all its pack sizes from the store? This cannot be undone in the portal.')) return
+      run(async()=>{
+        await api('delete',{slug:item.slug})
+        if (editing?.slug===item.slug) openEditor(null)
+        await load()
+        return item.title+' deleted.'
+      })
+    }
+    actions.append(save,edit,del)
+    form.append(identity,fields,actions)
     form.onsubmit=event=>{
       event.preventDefault()
       run(async()=>{
-        await api('prices',{slug:item.slug,values:Array.from(fields.querySelectorAll('input'),paise)})
+        if (editing?.slug===item.slug) throw Error('Use Save changes in the open editor or cancel the edit first.')
+        const values=Array.from(fields.querySelectorAll('input'),paise)
+        await api('prices',{slug:item.slug,values})
+        item.packs.forEach((pack,i)=>{pack.paise=values[i]})
         version++
         return item.title+' prices saved.'
       })
@@ -84,7 +145,7 @@ login.onsubmit=e=>{
   })
 }
 el('logout').onclick=()=>run(async()=>{ await api('logout'); location.reload() })
-el('more').onclick=addPack
+el('more').onclick=()=>addPack()
 el('filter').oninput=filter
 el('create').onsubmit=e=>{
   e.preventDefault()
@@ -95,7 +156,7 @@ el('create').onsubmit=e=>{
       const [label,price]=row.querySelectorAll('input')
       return {label:label.value,paise:paise(price)}
     })
-    const product={title,group,description,packs}
+    const product={title,group,description,packs,resetPhoto:form.elements.resetPhoto.checked}
     if (photo.size>1500000) throw Error('Choose an image under 1.5 MB.')
     if (photo.size) product.photo=await new Promise((resolve,reject)=>{
       const reader=new FileReader()
@@ -103,14 +164,12 @@ el('create').onsubmit=e=>{
       reader.onerror=()=>reject(Error('Image could not be read'))
       reader.readAsDataURL(photo)
     })
-    await api('add',{product})
-    form.reset()
-    el('packs').replaceChildren()
-    addPack()
-    el('new').open=false
+    const action=editing?'edit':'add'
+    await api(action,{product,slug:editing?.slug})
+    openEditor(null)
     el('filter').value=''
     await load()
-    return title+' published.'
+    return title+(action==='edit'?' updated.':' published.')
   })
 }
 addPack()

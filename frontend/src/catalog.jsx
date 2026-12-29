@@ -29,7 +29,7 @@ const title = 'font-display text-4xl leading-tight font-extrabold tracking-tight
 const button = 'inline-flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark hover:bg-gold-hover'
 const link = 'inline-flex items-center gap-2 font-bold text-forest underline decoration-leaf-bright underline-offset-4'
 const owner = 'Nur Hasan Mondal'
-const menu = { '/': 'Home', '/shop/': 'Shop seeds', '/our-story/': 'Our story', '/crop-guide/': 'Crop guides', '/farmer-support/': 'Farmer support', '/contact/': 'Contact' }
+const menu = { '/': 'Home', '/shop/': 'Shop seeds', '/our-story/': 'About us', '/crop-guide/': 'Crop guides', '/farmer-support/': 'Farmer support', '/contact/': 'Contact' }
 
 function Chat({ crop, children }) {
   const text = crop ? 'Hello Tamim Seeds, please share available ' + crop.toLowerCase() + ' varieties, pack sizes and prices.' : 'Hello Tamim Seeds, can you help me choose seeds for my farm?'
@@ -63,20 +63,21 @@ function Navigation({ path }) {
 
 function Founder({ full = false }) {
   const Heading = full ? 'h1' : 'h2'
-  return <section className="bg-[#f6f1e4] text-forest">
+  return <section id="about-us" aria-label="About Tamim Seeds and our founder" className="bg-[#f6f1e4] text-forest">
     <div className={frame + ' grid items-center gap-8 py-10 md:grid-cols-[0.86fr_1.14fr] md:gap-14 md:py-16'}>
       <figure className="relative mx-auto w-full max-w-md">
-        <img src="/owner-tamim.jpg" width="1024" height="1024" className="w-full rounded-3xl" alt="Nur Hasan Mondal among flowering plants"/>
+        <img src="/owner-tamim.jpg" loading={full ? 'eager' : 'lazy'} width="1024" height="1024" className="w-full rounded-3xl" alt="Nur Hasan Mondal among flowering plants"/>
         <figcaption className="absolute bottom-4 left-4 rounded-xl bg-forest-dark/90 px-4 py-3 text-white">
           <p className="font-display font-bold">{owner}</p><p className="text-sm text-gold">Founder &amp; owner</p>
         </figcaption>
       </figure>
       <div>
-        <p className={label + ' flex items-center gap-2'}><MapPin size={16}/>Laskarpur · Founder’s story</p>
-        <Heading className={title + ' mt-4'}>{full ? owner : 'Meet ' + owner}</Heading>
-        <p className="my-5 text-xl leading-relaxed">In his home village of Laskarpur, Nur Hasan Mondal is known for his kindness, his charitable work and the cricket tournaments he organises.</p>
-        <p className="mb-5 text-lg leading-relaxed">As founder and owner of Tamim Seeds, he has a dream for the name on each packet. He wants growers around the world to recognise it, starting with farmers in Bangladesh.</p>
-        {!full && <a className={link} href="/our-story/">Read his story <ArrowRight size={18}/></a>}
+        <p className={label + ' flex items-center gap-2'}><MapPin size={16}/>About us · Laskarpur</p>
+        <Heading className={title + ' mt-4'}>{full ? owner : 'About Tamim Seeds'}</Heading>
+        <p className="my-5 text-xl leading-relaxed">Nur Hasan Mondal founded Tamim Seeds, a brand of Nur International, with the ambition of building a name farmers would recognise in India and abroad.</p>
+        {!full && <h3 className="text-2xl font-bold">Meet our founder</h3>}
+        <p className="my-4 text-lg leading-relaxed">In his home village of Laskarpur, Mondal is known for his charitable work and the cricket tournaments he organises. His next goal is to bring Tamim Seeds to growers in Bangladesh.</p>
+        {!full && <a className={link} href="/our-story/">Read Nur Hasan Mondal’s story <ArrowRight size={18}/></a>}
       </div>
     </div>
   </section>
@@ -107,6 +108,33 @@ function Grid() {
   </div>
 }
 
+function GrowerPlanner() {
+  return <section id="plan" className="bg-forest-dark text-white">
+    <div className={frame + ' grid items-center gap-9 py-14 md:grid-cols-2'}>
+      <div>
+        <p className={label + ' text-gold'}>Season planning</p>
+        <h2 className="mt-3 text-3xl font-bold md:text-4xl">What are you planting next?</h2>
+        <p className="mt-5 max-w-md text-lg">A balcony in full sun and an open field need different seed choices. Tell us where and when you plan to sow. We’ll help you compare varieties and pack sizes on WhatsApp.</p>
+        <img src="/crops/kitchen-garden-kit.jpg" loading="lazy" alt="Vegetable beds in a kitchen garden" className="mt-6 aspect-[2.5] w-full rounded-2xl object-cover"/>
+      </div>
+      <form id="season-plan" className="grid gap-4 rounded-3xl bg-white p-6 font-semibold text-forest md:p-8">
+        <label>Growing space<select name="space" className="mt-1 w-full rounded-xl border border-line bg-canvas p-3">
+          {['Open field','Kitchen garden','Balcony or terrace','Protected growing area'].map(s=><option key={s}>{s}</option>)}
+        </select></label>
+        <label>Crop or vegetable<input name="crop" required maxLength={70} placeholder="e.g. Chilli" className="mt-1 w-full rounded-xl border border-line bg-canvas p-3"/></label>
+        <div className="grid grid-cols-2 gap-3">
+          <label>District<input name="district" required maxLength={60} placeholder="Your district" className="mt-1 w-full rounded-xl border border-line bg-canvas p-3"/></label>
+          <label>Sowing month<select name="month" className="mt-1 w-full rounded-xl border border-line bg-canvas p-3">
+            {'Unsure January February March April May June July August September October November December'.split(' ').map(m=><option key={m}>{m}</option>)}
+          </select></label>
+        </div>
+        <button className={button+' cursor-pointer'}><MessageCircle size={18}/>Ask about varieties</button>
+        <p className="text-sm font-normal text-ink-muted">Review your message in WhatsApp before sending.</p>
+      </form>
+    </div>
+  </section>
+}
+
 function Home() {
   return <>
     <section className="relative isolate overflow-hidden bg-forest-dark text-white">
@@ -115,15 +143,55 @@ function Home() {
       <div className={frame + ' py-12 md:py-20'}>
         <p className={label + ' text-gold'}>Nur International</p>
         <h1 className="mt-4 max-w-2xl text-4xl leading-tight font-extrabold sm:text-6xl">Good seeds for a good harvest</h1>
+        <p className="mt-4 max-w-lg text-lg">From a pot of fresh herbs to a field of maize, find seeds for the space you grow in.</p>
         <div className="mt-7 flex flex-wrap items-center gap-5">
           <a href="/shop/" className={button}>Browse seeds <ArrowRight size={18}/></a>
-          <a className="flex items-center gap-3 font-semibold hover:underline" href="/our-story/"><img src="/owner-tamim.jpg" className="size-12 rounded-full border-2 border-gold" alt=""/>Meet {owner}</a>
+          <a className="font-semibold underline underline-offset-4" href="/#plan">Help me choose</a>
         </div>
       </div>
     </section>
-    <section id="seeds" className={frame + ' py-6'}><ProductLinks featured/><a className={link} href="/shop/">Shop all products <ArrowRight size={18}/></a></section>
+    <div className="border-b border-line bg-white">
+      <nav aria-label="Explore Tamim Seeds" className={frame+' flex flex-wrap justify-center gap-x-6 gap-y-2 py-4 text-sm font-bold text-leaf md:justify-between md:text-base'}>
+        <a href="/#seeds">Featured seeds</a><a href="/#categories">Categories</a><a href="/#plan">Plan your season</a><a href="/#order-guide">How to order</a><a href="/#questions">FAQs</a><a href="/#about-us">About us</a>
+      </nav>
+    </div>
+    <section id="seeds" className={frame + ' py-6'}><ProductLinks featured expanded/><a className={link} href="/shop/">Shop all products <ArrowRight size={18}/></a></section>
+    <section id="categories" className={frame + ' py-12'}><h2 className="text-3xl font-bold text-forest">Shop by category</h2><Categories/></section>
+    <GrowerPlanner/>
+    <section className={frame+' py-14'}>
+      <p className={label+' text-leaf'}>Crop guides</p>
+      <h2 className="mt-3 text-3xl font-bold text-forest">Before you choose a variety</h2>
+      <div className="my-7 grid gap-6 md:grid-cols-3">{[crops[0],crops[3],crops[2]].map(c=>
+        <a key={c.name} className="group" href={c.url}>
+          <img src={c.photo} loading="lazy" alt={c.name} className="aspect-[1.9] w-full rounded-2xl object-cover"/>
+          <h3 className="mt-4 text-xl font-bold text-forest">{c.question}</h3>
+          <p className="my-3 text-ink-muted">{c.note}</p>
+          <span className={link}>{c.name} guide <ArrowRight size={16}/></span>
+        </a>)}</div>
+      <a href="/crop-guide/" className={link}>All crop guides <ArrowRight size={16}/></a>
+    </section>
+    <section id="order-guide" className="bg-[#f6f1e4]">
+      <div className={frame+' py-12'}>
+        <h2 className="text-3xl font-bold text-forest">How to order on WhatsApp</h2>
+        <ol className="my-7 grid gap-6 md:grid-cols-3">{[
+          ['Choose your packs','Select a size on each product and add it to your cart. You can mix sizes of the same seed.'],
+          ['Check your cart','Set quantities and check the estimated total. Include your PIN code for a delivery quote.'],
+          ['Send your order','Review the itemised message in WhatsApp and tap Send. Our team will confirm stock and the total with delivery.'],
+        ].map(([step,body],i)=><li key={step} className="border-t border-forest/25 pt-4">
+          <h3 className="flex items-center gap-3 text-lg font-bold text-forest"><span className="grid size-9 place-items-center rounded-full bg-gold">{i+1}</span>{step}</h3>
+          <p className="mt-3">{body}</p>
+        </li>)}</ol>
+        <a className={link} href="/cart/">Open your cart <ShoppingCart size={18}/></a>
+      </div>
+    </section>
+    <section id="questions" className={frame+' grid gap-7 py-14 md:grid-cols-[1fr_2fr]'}>
+      <div><p className={label+' text-leaf'}>Farmer support</p><h2 className="my-4 text-3xl font-bold text-forest">Common questions</h2>
+        <a href="/farmer-support/" className={link}>Visit support <ArrowRight size={16}/></a></div>
+      <div>{faq.map(([q,a])=><details key={q} className="border-b border-line py-4">
+        <summary className="cursor-pointer text-lg font-bold text-forest">{q}</summary><p className="mt-3">{a}</p>
+      </details>)}</div>
+    </section>
     <Founder/>
-    <section className={frame + ' py-12'}><h2 className="text-3xl font-bold text-forest">Shop by category</h2><Categories/></section>
     <section className="bg-forest px-5 py-10 text-center text-white">
       <h2 className="text-3xl font-bold">Contact Tamim Seeds</h2>
       <p className="my-4 text-lg">Ask about your crop, bulk quantities or delivery to your area.</p>
@@ -217,7 +285,7 @@ export function render(path) {
   return <><Navigation path={path}/><main>{pages[path][2]}</main>
     <footer id="contact" className="bg-forest-dark px-5 py-12 text-center text-white">
       <a href="/" className="mx-auto mb-6 block w-40"><img src="/tamim-seeds.jpg" alt="Tamim Seeds, a product of Nur International. Sowing a better tomorrow." className="h-36 w-40 rounded-2xl object-cover"/></a>
-      <a href="/our-story/" className="font-display text-xl font-bold text-gold">Founded by {owner}</a>
+      <a href="/our-story/" className="font-display text-xl font-bold text-gold">About Tamim Seeds</a>
       <div className="mx-auto my-7 flex max-w-3xl flex-wrap justify-center gap-5">{Object.entries(menu).map(([url,name]) => <a key={url} href={url} className="hover:underline">{name}</a>)}</div>
       <a className="block text-lg font-bold" href={'tel:+' + phone}>+91 6294 478 219</a>
       <p className="my-4"><a href="/packets/">Packet collection</a> · <a href="/photo-credits/">Photo credits</a></p>

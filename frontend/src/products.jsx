@@ -86,8 +86,9 @@ function Add({ item }) {
   </div>
 }
 
-export function ProductLinks({ crop, group, omit, featured, searchable }) {
-  const list = products.filter(p => (!crop || p.guide === crop) && (!group || group === p.group) && p !== omit && (!featured || ['tomato','marigold','watermelon'].includes(p.slug)))
+export function ProductLinks({ crop, group, omit, featured, searchable, expanded }) {
+  const picks = expanded ? ['tomato','marigold','watermelon','coriander','chilli','maize'] : ['tomato','marigold','watermelon']
+  const list = products.filter(p => (!crop || p.guide === crop) && (!group || group === p.group) && p !== omit && (!featured || picks.includes(p.slug)))
   return <section className="my-8" id={searchable ? 'products' : undefined}>
     <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{featured ? 'Featured seeds' : omit ? 'More in this category' : crop || group ? 'Products' : 'All products'}</h2>
     {searchable && <a href="/shop/#products" id="reset-search" hidden className="underline">Clear search and see all seeds</a>}
@@ -118,7 +119,7 @@ function Product({ item }) {
   const message = 'Hello Tamim Seeds, I am interested in ' + item.title + '. Please confirm availability, pack sizes and prices. My district is '
   return <div className={wrap}>
     <nav className="mb-7 flex gap-3 font-bold text-leaf"><a href="/shop/">Seeds</a> / <a href={category(item.group)}>{groups[item.group][0]}</a></nav>
-    <div className="grid items-center gap-8 md:grid-cols-2">
+    <div data-detail={item.slug} className="grid items-center gap-8 md:grid-cols-2">
       <figure><div className="overflow-hidden rounded-3xl"><Art item={item} large/></div>
         <figcaption className="mt-4 text-center text-sm text-ink-muted">Packet design preview · <a className="underline" href={'/packets/'+item.slug+'.svg'}>View full size</a> · <a className="underline" href="/packets/">All packets</a></figcaption>
       </figure>
@@ -176,7 +177,7 @@ function Collection() {
   return <section className={wrap}><h1 className={heading}>Seed packet collection</h1>
     <p className="mt-3 text-lg">Explore all 18 front designs. Final packaging and pack sizes may vary.</p>
     <div className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">{products.map(p =>
-      <article className="rounded-xl border border-line bg-white p-4 text-center" key={p.slug}>
+      <article data-packet={p.slug} className="rounded-xl border border-line bg-white p-4 text-center" key={p.slug}>
         <a href={p.url}><img loading="lazy" className="mx-auto w-full max-w-48 shadow-lg" width="600" height="900" src={'/packets/'+p.slug+'.svg'} alt={p.name+' packet'}/><h2 className="mt-5 font-bold text-forest">{p.title}</h2></a>
         <a className="text-sm underline" download href={'/packets/'+p.slug+'.svg'}>Download SVG</a>
       </article>)}</div></section>

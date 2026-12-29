@@ -17,11 +17,14 @@ const product = z.object({
   group: z.enum(['vegetables','herbs','fruits','flowers','field','kits']),
   packs: z.array(z.object({label: text(24), paise: price})).min(1).max(8),
   photo: z.string().max(2100000).regex(/^data:image\/(jpeg|png|webp);base64,[a-zA-Z0-9+/]+=*$/).optional(),
+  resetPhoto: z.boolean().optional(),
 })
 const current = async store => {
   const entry = await store.getWithMetadata('products', {type:'json'})
   const state = entry?.data || {added:[], prices:{}, version:0}
-  const items = [...state.added,...base].map(p => ({
+  state.deleted ??= []
+  const replaced = new Set([...state.deleted,...state.added.map(p=>p.slug)])
+  const items = [...state.added,...base.filter(p=>!replaced.has(p.slug))].map(p => ({
     ...p, packs:p.packs.map(pack => ({...pack, paise:state.prices[pack.id] ?? pack.paise})),
   }))
   return {state, items, etag:entry?.etag}
@@ -61,25 +64,44 @@ export async function handle(req, store) {
   if (body.action === 'session') return reply({items,version:state.version})
   const conflict = () => fail('The catalog changed. Reload before saving.',409)
   if (body.version !== state.version) return conflict()
-  if (body.action === 'prices') {
-    const item = items.find(p => p.slug === body.slug)
+  const item = items.find(p => p.slug === body.slug)
+  if (['edit','delete'].includes(body.action) && !item) return fail('Product not found',404)
+  if (body.action === 'delete') {
+    state.added = state.added.filter(p => p.slug !== item.slug)
+    if (base.some(p=>p.slug===item.slug)) state.deleted.push(item.slug)
+    for (const pack of item.packs) delete state.prices[pack.id]
+  } else if (body.action === 'prices') {
     const values = z.array(price).safeParse(body.values)
     if (!item || !values.success || values.data.length !== item.packs.length) return fail('Invalid prices',400)
     item.packs.forEach((pack,i)=> {state.prices[pack.id] = values.data[i]})
-  } else if (body.action === 'add') {
+  } else if (body.action === 'add' || body.action === 'edit') {
     const result = product.safeParse(body.product)
     if (!result.success) return fail('Check the name, description, image and pack prices.',400)
-    const {photo,packs,...fields} = result.data
-    if (items.some(p=>p.title.toLowerCase()===fields.title.toLowerCase())) return fail('A product with this name already exists.',400)
+    const {photo,packs,resetPhoto,...fields} = result.data
+    const previous = body.action === 'edit' ? item : null
+    if (items.some(p=>p!==previous && p.title.toLowerCase()===fields.title.toLowerCase())) return fail('A product with this name already exists.',400)
     if (new Set(packs.map(p=>p.label.toLowerCase())).size !== packs.length) return fail('Use distinct pack sizes.',400)
-    const slug = 'new-'+randomBytes(8).toString('hex')
+    const slug = previous?.slug ?? 'new-'+randomBytes(8).toString('hex')
+    let imageKey = resetPhoto ? null : previous?.imageKey || (previous?.image ? slug : null)
     if (photo) {
       const bytes = Buffer.from(photo.split(',')[1],'base64')
       const mime = photo.slice(5,photo.indexOf(';'))
       if (bytes.length > 1500000) return fail('Image exceeds 1.5 MB.',400)
-      await store.set('photos/'+slug,bytes,{metadata:{mime}})
+      const signature = bytes.subarray(0,12).toString('hex')
+      if (!(mime==='image/jpeg' && signature.startsWith('ffd8ff') ||
+            mime==='image/png' && signature.startsWith('89504e470d0a1a0a') ||
+            mime==='image/webp' && /^52494646.{8}57454250/.test(signature))) return fail('Invalid image file.',400)
+      imageKey = 'new-'+randomBytes(8).toString('hex')
+      await store.set('photos/'+imageKey,bytes,{metadata:{mime}})
     }
-    state.added.unshift({...fields, slug, image:!!photo, packs:packs.map((p,i)=>({...p,id:slug+':'+i}))})
+    for (const pack of previous?.packs ?? []) delete state.prices[pack.id]
+    const updated = {...fields,slug,imageKey,image:!!imageKey,edited:true,
+      packs:packs.map(p=>({
+        ...p,
+        // Reuse a saved cart entry only if it still represents the same size.
+        id:previous?.packs.find(old=>old.label===p.label)?.id ?? slug+':'+randomBytes(8).toString('hex'),
+      }))}
+    state.added = [updated,...state.added.filter(p=>p.slug!==slug)]
   } else return fail('Invalid action',400)
   state.version++
   const saved = await store.setJSON('products', state, etag ? {onlyIfMatch:etag} : {onlyIfNew:true})

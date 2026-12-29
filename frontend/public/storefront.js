@@ -1,9 +1,16 @@
-import { loadCatalog } from './live-catalog.js'
+import { loadCatalog } from './live-catalog.js?v=5'
 ;(async () => {
   const key = 'tamim.cart.v1'
+  document.getElementById('season-plan')?.addEventListener('submit',event=>{
+    event.preventDefault()
+    const {space,crop,district,month}=Object.fromEntries(new FormData(event.target))
+    const message=['Hello Tamim Seeds, could you suggest varieties and pack sizes?', 'Crop: '+crop, 'District: '+district, 'Space: '+space, 'Sowing month: '+month].join('\n')
+    location.assign('https://wa.me/916294478219?text='+encodeURIComponent(message))
+  })
   const money = paise => '₹' + (paise / 100).toLocaleString('en-IN')
+  let catalog
   try {
-    await loadCatalog(money)
+    catalog = await loadCatalog(money)
   } catch {
     const message = document.createElement('p')
     message.className='bg-gold p-4 text-center font-bold'
@@ -41,9 +48,17 @@ import { loadCatalog } from './live-catalog.js'
     } catch { return {} }
   }
   let cart = read()
+  if (checkout && Object.keys(cart).some(id=>!catalog.amounts.has(id))) {
+    cart=Object.fromEntries(Object.entries(cart).filter(([id])=>catalog.amounts.has(id)))
+    try { localStorage.setItem(key, JSON.stringify(cart)) } catch {}
+    const warning=document.createElement('p')
+    warning.className='rounded-xl bg-gold p-4 font-bold'
+    warning.textContent='A product or pack size was removed from the store. Please review your cart.'
+    byId('empty').before(warning)
+  }
 
   function refresh() {
-    const total = Object.values(cart).reduce((sum, n) => sum + n, 0)
+    const total = Object.entries(cart).reduce((sum, [id,n]) => sum + (catalog && !catalog.amounts.has(id) ? 0 : n), 0)
     byId('cart-count').textContent = total
     byId('mobile-count').hidden = !total
     byId('mobile-count').textContent = total
@@ -100,9 +115,20 @@ import { loadCatalog } from './live-catalog.js'
     }
   })
   pin?.addEventListener('input', refresh)
-  checkout?.addEventListener('click', event => {
-    if (!pin.reportValidity()) event.preventDefault()
-    else refresh()
+  checkout?.addEventListener('click', async event => {
+    event.preventDefault()
+    if (!pin.reportValidity()) return
+    try {
+      const response=await fetch('/.netlify/functions/catalog',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+      if (!response.ok) throw Error()
+      if ((await response.json()).version!==catalog.version) {
+        alert('The catalog changed. Please review the updated cart before ordering.')
+        location.reload()
+        return
+      }
+      refresh()
+      if (!byId('order').hidden) location.assign(checkout.href)
+    } catch { alert('Unable to check the latest prices. Please try again.') }
   })
   function sync() { cart = read(); updatePrices(); refresh() }
   window.addEventListener('pageshow', e => e.persisted ? location.reload() : sync())
