@@ -18,9 +18,11 @@ details form{padding:0;border:0}.gold{background:#f4c430;color:#153b2a}.row{disp
 #list img{width:65px;height:55px;object-fit:cover;border-radius:10px}
 #preview{width:160px;height:120px;object-fit:contain;border-radius:10px}
 #reset-wrap input{width:auto}details{scroll-margin-top:65px}
+fieldset{min-width:0;margin:16px 0;padding:14px;border:1px solid #d9e5d9;border-radius:12px;background:#f7faf6}
+legend{font-weight:750;font-size:18px}fieldset label{min-width:min(180px,100%)}textarea{resize:vertical}
 @media(max-width:650px){#list form{display:block}button{margin-bottom:0}h2{margin-bottom:10px}}
 </style>
-<script defer src="/admin/manage.js?v=2"></script></head><body>
+<script defer src="/admin/manage.js?v=3"></script></head><body>
 <header><img src="/tamim-seeds.jpg" alt="Tamim Seeds"><a href="/">View store ↗</a><button id="logout" hidden>Sign out</button></header>
 <main><div role="status" id="notice"></div>
 <form id="login" method="post" hidden><h1>Admin sign in</h1>
@@ -37,6 +39,20 @@ details form{padding:0;border:0}.gold{background:#f4c430;color:#153b2a}.row{disp
 <img id="preview" hidden alt="Product photo preview">
 <label>Product photo (JPEG, PNG or WebP, up to 1.5 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
 <label id="reset-wrap" hidden><input type="checkbox" name="resetPhoto"> Restore default image</label>
+<fieldset id="guide"><legend>Growing guide</legend>
+<p>Leave any field blank to hide it on the product page.</p>
+<div class="row">
+<label>Sowing season<input name="season" maxlength="120" placeholder="October–November"></label>
+<label>Planting method<input name="method" maxlength="120" placeholder="Direct sowing"></label>
+<label>Harvest or bloom time<input name="harvest" maxlength="120" placeholder="60 days from sowing"></label>
+</div>
+<label>How to sow<textarea rows="3" name="sow" maxlength="1000"></textarea></label>
+<label>Plant care<textarea rows="3" name="care" maxlength="1000"></textarea></label>
+<label>How to harvest<textarea rows="3" name="pick" maxlength="1000"></textarea></label>
+</fieldset>
+<fieldset><legend>Related products</legend>
+<p>Choose up to three products in display order. Clear all three to hide this section.</p>
+<div class="row" id="related"></div></fieldset>
 <div id="packs"></div><div class="bar"><button type="button" id="more" class="gold">＋ Pack size</button><button type="button" id="cancel" class="danger">Cancel</button><button id="publish">Publish product</button></div>
 </form></details>
 <label>Search products<input id="filter" type="search" placeholder="Type a name"></label>

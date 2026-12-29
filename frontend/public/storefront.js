@@ -1,4 +1,4 @@
-import { loadCatalog } from './live-catalog.js?v=7'
+import { loadCatalog } from './live-catalog.js?v=8'
 ;(async () => {
   const key = 'tamim.cart.v1'
   document.getElementById('bulk-form')?.addEventListener('submit',event=>{

@@ -2,6 +2,29 @@ const el = id => document.getElementById(id)
 const login = el('login'), editor = el('editor'), notice = el('notice')
 let version
 let editing, previewURL
+let items=[]
+function relatedChoices(ids=[]) {
+  const container=el('related')
+  container.replaceChildren()
+  for(let i=0;i<3;i++){
+    const label=document.createElement('label'), select=document.createElement('select')
+    label.textContent='Product '+(i+1)
+    select.name='related'
+    select.add(new Option('None',''))
+    for(const p of items) if(p.slug!==editing?.slug) select.add(new Option(p.title,p.slug))
+    select.value=ids[i] || ''
+    if(select.selectedIndex<0) select.value=''
+    label.append(select)
+    container.append(label)
+  }
+  function refresh(){
+    const selected=new FormData(create).getAll('related')
+    for(const select of container.querySelectorAll('select'))
+      for(const option of select.options) option.disabled=!!option.value && option.value!==select.value && selected.includes(option.value)
+  }
+  container.onchange=refresh
+  refresh()
+}
 const create = el('create')
 const fallback = item => item.slug.startsWith('new-') ? '/tamim-seeds.jpg' : '/crops/'+item.slug+'.jpg'
 const photoURL = item => item.image ? '/.netlify/functions/catalog?image='+(item.imageKey || item.slug) : fallback(item)
@@ -17,6 +40,8 @@ create.elements.resetPhoto.onchange=()=>{ create.elements.photo.value=''; previe
 function openEditor(item) {
   editing=item
   create.reset()
+  for(const field of el('guide').elements) field.value=item?.guide?.[field.name] || ''
+  relatedChoices(item?.related)
   el('packs').replaceChildren()
   el('new').querySelector('summary').textContent=item ? 'Edit '+item.title : '＋ Add product'
   el('publish').textContent=item ? 'Save changes' : 'Publish product'
@@ -88,6 +113,8 @@ async function load() {
   const data = await api('session')
   signedIn(true)
   version = data.version
+  items=data.items
+  relatedChoices(new FormData(create).getAll('related'))
   el('list').replaceChildren()
   for (const item of data.items) {
     const form=document.createElement('form')
@@ -157,6 +184,8 @@ el('create').onsubmit=e=>{
       return {label:label.value,paise:paise(price)}
     })
     const product={title,group,description,packs,resetPhoto:form.elements.resetPhoto.checked}
+    product.guide=Object.fromEntries(Array.from(el('guide').elements,f=>[f.name,f.value.trim()]))
+    product.related=new FormData(form).getAll('related').filter(Boolean)
     if (photo.size>1500000) throw Error('Choose an image under 1.5 MB.')
     if (photo.size) product.photo=await new Promise((resolve,reject)=>{
       const reader=new FileReader()

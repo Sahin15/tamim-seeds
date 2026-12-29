@@ -13,6 +13,11 @@ const fail = (error, status) => reply({error}, status)
 const text = max => z.string().trim().min(1).max(max)
 const price = z.number().int().positive().max(100000000)
 const product = z.object({
+  guide: z.object({
+    season:z.string().trim().max(120), harvest:z.string().trim().max(120), method:z.string().trim().max(120),
+    sow:z.string().trim().max(1000), care:z.string().trim().max(1000), pick:z.string().trim().max(1000),
+  }).optional(),
+  related:z.array(text(100)).max(3).optional(),
   title: text(75), description: text(500),
   group: z.enum(['vegetables','herbs','fruits','flowers','field','kits']),
   packs: z.array(z.object({label: text(24), paise: price})).min(1).max(8),
@@ -24,9 +29,16 @@ const current = async store => {
   const state = entry?.data || {added:[], prices:{}, version:0}
   state.deleted ??= []
   const replaced = new Set([...state.deleted,...state.added.map(p=>p.slug)])
-  const items = [...state.added,...base.filter(p=>!replaced.has(p.slug))].map(p => ({
-    ...p, packs:p.packs.map(pack => ({...pack, paise:state.prices[pack.id] ?? pack.paise})),
-  }))
+  const active = [...state.added,...base.filter(p=>!replaced.has(p.slug))]
+  const ids = new Set(active.map(p=>p.slug))
+  const items = active.map(p => {
+    const original = base.find(b=>b.slug===p.slug)
+    return {...p,
+      guide:p.guide ?? (original?.title===p.title ? original.guide : null),
+      related:(p.related ?? original?.related ?? []).filter(id=>ids.has(id) && id!==p.slug),
+      packs:p.packs.map(pack => ({...pack, paise:state.prices[pack.id] ?? pack.paise})),
+    }
+  })
   return {state, items, etag:entry?.etag}
 }
 
@@ -76,9 +88,14 @@ export async function handle(req, store) {
     item.packs.forEach((pack,i)=> {state.prices[pack.id] = values.data[i]})
   } else if (body.action === 'add' || body.action === 'edit') {
     const result = product.safeParse(body.product)
-    if (!result.success) return fail('Check the name, description, image and pack prices.',400)
+    if (!result.success) return fail('Check product details, growing guide, related products and pack prices.',400)
     const {photo,packs,resetPhoto,...fields} = result.data
     const previous = body.action === 'edit' ? item : null
+    fields.guide ??= previous?.guide ?? undefined
+    fields.related ??= previous?.related ?? []
+    if (new Set(fields.related).size!==fields.related.length ||
+        fields.related.some(id=>id===previous?.slug || !items.some(p=>p.slug===id)))
+      return fail('Choose up to three distinct, available products other than this one.',400)
     if (items.some(p=>p!==previous && p.title.toLowerCase()===fields.title.toLowerCase())) return fail('A product with this name already exists.',400)
     if (new Set(packs.map(p=>p.label.toLowerCase())).size !== packs.length) return fail('Use distinct pack sizes.',400)
     const slug = previous?.slug ?? 'new-'+randomBytes(8).toString('hex')

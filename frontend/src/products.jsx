@@ -55,6 +55,11 @@ const wrap = 'mx-auto max-w-6xl px-5 py-12 sm:px-8'
 const heading = 'text-3xl font-extrabold text-forest'
 const category = key => '/category/' + key + '/'
 
+export function defaults(slug) {
+  const [season, harvest, method, sow, care, pick, links] = growing[slug]
+  return {guide:{season, harvest, method, sow, care, pick}, related:links.split(' ')}
+}
+
 export function Categories() {
   return <div className="my-8 grid grid-cols-2 gap-3 md:grid-cols-3">
     {Object.entries(groups).map(([key,[name]],index) =>
@@ -119,21 +124,21 @@ function Category({ group }) {
 }
 
 function GrowingGuide({ item }) {
-  const [season, harvest, method, sow, care, pick] = growing[item.slug]
-  const facts = [[CalendarDays,'Sowing season',season],[Sprout,'Planting method',method],[ShoppingBasket,item.group === 'flowers' ? 'First flowers' : 'Harvest time',harvest]]
+  const guide = item ? defaults(item.slug).guide : {}
+  const facts = [[CalendarDays,'Sowing season','season'],[Sprout,'Planting method','method'],[ShoppingBasket,item?.group === 'flowers' ? 'First flowers' : 'Harvest time','harvest']]
   return <section id="growing" className="scroll-mt-28 overflow-hidden rounded-3xl border border-line bg-white md:col-span-2">
     <dl className="grid gap-5 bg-forest p-6 text-white sm:grid-cols-3 sm:p-8">
       {facts.map(([Icon,label,value]) => <div key={label}>
         <dt className="flex items-center gap-2 text-sm font-bold text-gold"><Icon size={19}/>{label}</dt>
-        <dd className="mt-1 text-lg font-bold">{value}</dd>
+        <dd data-guide={value} className="mt-1 text-lg font-bold break-words">{guide[value]}</dd>
       </div>)}
     </dl>
     <div className="p-6 sm:p-8">
-      <h2 className={heading}>{item.group === 'kits' ? 'How to grow your kit' : 'How to grow '+item.name.toLowerCase()}</h2>
+      <h2 className={heading}>{!item ? 'How to grow' : item.group === 'kits' ? 'How to grow your kit' : 'How to grow '+item.name.toLowerCase()}</h2>
       <ol className="my-6 grid gap-6 md:grid-cols-3">
-        {['Sow','Care',item.group === 'flowers' ? 'Cut flowers' : 'Harvest'].map((step,i) =>
+        {['Sow','Care',item?.group === 'flowers' ? 'Cut flowers' : 'Harvest'].map((step,i) =>
           <li key={step}><h3 className="mb-2 flex items-center gap-3 text-xl font-bold text-forest"><span className="grid size-8 place-items-center rounded-full bg-gold text-sm">{i+1}</span>{step}</h3>
-            <p className="leading-7">{[sow,care,pick][i]}</p></li>)}
+            <p data-guide={['sow','care','pick'][i]} className="leading-7 whitespace-pre-line break-words">{guide[['sow','care','pick'][i]]}</p></li>)}
       </ol>
       <p className="border-t border-line pt-4 text-sm text-ink-muted">Planning estimates for the West Bengal plains. Timing varies by variety and weather. Follow your packet instructions or <a className="font-bold text-leaf underline" href="/farmer-support/">ask about your district</a>.</p>
     </div>
@@ -219,7 +224,7 @@ function Credits() {
 }
 
 export const productPages = Object.fromEntries([
-  ['/product/', ['Product', 'Choose a pack size and order from Tamim Seeds.', <section id="new-product" className={wrap}><h1 className={heading}>Loading product…</h1><a href="/shop/">See all seeds</a></section>]],
+  ['/product/', ['Product', 'Choose a pack size and order from Tamim Seeds.', <div className={wrap}><section id="new-product"><h1 className={heading}>Loading product…</h1><a href="/shop/">See all seeds</a></section><template id="guide-template"><GrowingGuide/></template><section hidden className="my-8"><h2 className={heading}>Related products</h2><div className="product-grid mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"/></section></div>]],
   ['/cart/', ['Your cart', 'Review your seed selection and request a quote from Tamim Seeds.', <Cart/>]],
   ['/packets/', ['Packet collection', 'Explore all Tamim Seeds packet designs.', <Collection/>]],
   ['/photo-credits/', ['Photography credits', 'Crop photography sources and licences.', <Credits/>]],

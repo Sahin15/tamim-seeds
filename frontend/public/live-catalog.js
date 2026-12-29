@@ -26,10 +26,7 @@ function picker(p) {
   box.append(price,select,button)
   return box
 }
-function populate(p, template, cart, existing) {
-  const category = location.pathname.match(/^\/category\/([^/]+)/)?.[1]
-  const grid = document.querySelector('#products .product-grid') || (category===p.group && document.querySelector('.product-grid'))
-  if (grid && !existing) {
+function productCard(p) {
     const card=node('article','','flex flex-col overflow-hidden rounded-2xl border border-line bg-white')
     card.dataset.search=p.title+' '+p.group+' '+p.description
     const a=node('a','','flex-1')
@@ -44,8 +41,42 @@ function populate(p, template, cart, existing) {
     const buy=node('div','','px-4 pb-4')
     buy.append(picker(p))
     card.append(a,buy)
-    grid.prepend(card)
+    return card
+}
+
+function showDetails(page, item, bySlug) {
+  const guide=page.querySelector('#growing')
+  if (guide && item.guide!==undefined) {
+    const flowers=item.group==='flowers'
+    guide.querySelector('[data-guide="harvest"]').previousElementSibling.lastChild.textContent=flowers?'First flowers':'Harvest time'
+    guide.querySelector('[data-guide="pick"]').previousElementSibling.lastChild.textContent=flowers?'Cut flowers':'Harvest'
+    for (const field of guide.querySelectorAll('[data-guide]')) {
+      const value=item.guide?.[field.dataset.guide]
+      if (value) field.textContent=value
+      else field.parentElement.remove()
+    }
+    if (!guide.querySelector('dd')) guide.querySelector('dl').remove()
+    if (!guide.querySelector('li')) guide.querySelector('ol').parentElement.remove()
+    else {
+      if (page.id==='new-product' || page.dataset.renamed) guide.querySelector('h2').textContent='How to grow'
+      guide.querySelectorAll('li span').forEach((n,i)=>n.textContent=i+1)
+    }
+    if (!guide.querySelector('[data-guide]')) {
+      guide.remove()
+      page.querySelector('a[href="#growing"]')?.remove()
+    }
   }
+  const grid=page.parentElement.querySelector('.product-grid')
+  if (!grid || !item.related) return
+  const cards=new Map(Array.from(grid.children,c=>[c.querySelector('[data-add]').dataset.add,c]))
+  grid.replaceChildren(...item.related.filter(id=>bySlug.has(id)).map(id=>cards.get(id) || productCard(bySlug.get(id))))
+  grid.parentElement.hidden=!grid.childElementCount
+}
+
+function populate(p, template, cart, existing) {
+  const category = location.pathname.match(/^\/category\/([^/]+)/)?.[1]
+  const grid = document.querySelector('#products .product-grid') || (category===p.group && document.querySelector('.product-grid'))
+  if (grid && !existing) grid.prepend(productCard(p))
   if (template) for (const pack of p.packs) {
     const row=template.cloneNode(true)
     Object.assign(row.dataset,{row:pack.id,label:pack.label,name:p.title,paise:pack.paise})
@@ -67,7 +98,7 @@ function populate(p, template, cart, existing) {
     back.href='/shop/'
     info.append(back,node('h1',p.title,'text-4xl font-extrabold text-forest'),node('p',p.description,'text-lg'),picker(p))
     detail.classList.add('grid','items-center','gap-8','md:grid-cols-2')
-    detail.replaceChildren(img,info)
+    detail.replaceChildren(img,info,document.getElementById('guide-template').content.cloneNode(true))
   }
 }
 
@@ -120,7 +151,8 @@ export async function loadCatalog(money) {
       const chat=page.querySelector('a[href^="https://wa.me/"]')
       chat.href='https://wa.me/916294478219?text='+encodeURIComponent('Please confirm availability for '+p.title)
       if (renamed) {
-        page.querySelector('#growing')?.remove()
+        page.dataset.renamed='true'
+        if (!p.guide) page.querySelector('#growing')?.remove()
         page.querySelector('article > p:first-child').remove()
         page.querySelector('article > div:first-of-type').remove()
         page.querySelector('article > p:last-child').remove()
@@ -143,6 +175,9 @@ export async function loadCatalog(money) {
     populate(item,template,cart,existing.has(item.slug))
     for (const pack of item.packs) amounts.set(pack.id,pack.paise)
   }
+  const page=detail || document.querySelector('[data-detail]')
+  const current=page && bySlug.get(detail ? new URLSearchParams(location.search).get('id') : page.dataset.detail)
+  if (current) showDetails(page,current,bySlug)
   for (const option of document.querySelectorAll('[data-picker] option')) {
     const value=amounts.get(option.value)
     if (!value) throw Error('Pack not found')
