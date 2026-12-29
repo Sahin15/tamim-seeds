@@ -27,7 +27,7 @@ try {
     const html = shell.replace('type="image/svg+xml" href="/favicon.svg"', 'type="image/jpeg" href="/tamim-seeds.jpg"')
       .replace(/<title>.*?<\/title>/, '<title>' + title + ' | Tamim Seeds</title>')
       .replace(/<meta\s+name="description"[^>]+>/, '<meta name="description" content="' + description + '" />')
-      .replace('</head>', '<meta name="theme-color" content="#1b4332"/><link rel="stylesheet" href="/mobile.css"/><link rel="canonical" href="https://tamimseeds.com' + path + '" /><script type="module" src="/storefront.js?v=5"></script></head>')
+      .replace('</head>', '<meta name="theme-color" content="#1b4332"/><link rel="stylesheet" href="/mobile.css"/><link rel="stylesheet" href="/market.css"/><link rel="canonical" href="https://tamimseeds.com' + path + '" /><script type="module" src="/storefront.js?v=6"></script></head>')
       .replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
     await mkdir(out + path, { recursive: true })
     await writeFile(out + path + 'index.html', html)

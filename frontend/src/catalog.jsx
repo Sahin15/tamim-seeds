@@ -1,3 +1,4 @@
+import { Buyers, StoreHero, TradeBanner, BulkOrders, Compare, StoreFooter } from './market'
 import { ArrowRight, ArrowUpRight, MessageCircle, ShoppingCart, Search, MapPin, House, Store, BookOpen, Phone } from 'lucide-react'
 import { productPages, ProductLinks, Categories } from './products'
 
@@ -29,7 +30,7 @@ const title = 'font-display text-4xl leading-tight font-extrabold tracking-tight
 const button = 'inline-flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark hover:bg-gold-hover'
 const link = 'inline-flex items-center gap-2 font-bold text-forest underline decoration-leaf-bright underline-offset-4'
 const owner = 'Nur Hasan Mondal'
-const menu = { '/': 'Home', '/shop/': 'Shop seeds', '/our-story/': 'About us', '/crop-guide/': 'Crop guides', '/farmer-support/': 'Farmer support', '/contact/': 'Contact' }
+const menu = { '/': 'Home', '/shop/': 'Shop seeds', '/bulk-orders/': 'Bulk orders', '/our-story/': 'About us', '/crop-guide/': 'Crop guides', '/farmer-support/': 'Farmer support', '/contact/': 'Contact' }
 
 function Chat({ crop, children }) {
   const text = crop ? 'Hello Tamim Seeds, please share available ' + crop.toLowerCase() + ' varieties, pack sizes and prices.' : 'Hello Tamim Seeds, can you help me choose seeds for my farm?'
@@ -137,27 +138,15 @@ function GrowerPlanner() {
 
 function Home() {
   return <>
-    <section className="relative isolate overflow-hidden bg-forest-dark text-white">
-      <img src="/demo/hero.jpg" alt="" className="absolute inset-0 -z-20 size-full object-cover"/>
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-forest-dark via-forest-dark/75 to-forest-dark/20"/>
-      <div className={frame + ' py-12 md:py-20'}>
-        <p className={label + ' text-gold'}>Nur International</p>
-        <h1 className="mt-4 max-w-2xl text-4xl leading-tight font-extrabold sm:text-6xl">Good seeds for a good harvest</h1>
-        <p className="mt-4 max-w-lg text-lg">From a pot of fresh herbs to a field of maize, find seeds for the space you grow in.</p>
-        <div className="mt-7 flex flex-wrap items-center gap-5">
-          <a href="/shop/" className={button}>Browse seeds <ArrowRight size={18}/></a>
-          <a className="font-semibold underline underline-offset-4" href="/#plan">Help me choose</a>
-        </div>
-      </div>
+    <StoreHero/>
+    <section id="categories" className="market-width home-categories">
+      <div className="market-heading"><h2>Shop by category</h2><a className="more-link" href="/shop/">All seeds <ArrowRight size={17}/></a></div><Categories/>
     </section>
-    <div className="border-b border-line bg-white">
-      <nav aria-label="Explore Tamim Seeds" className={frame+' flex flex-wrap justify-center gap-x-6 gap-y-2 py-4 text-sm font-bold text-leaf md:justify-between md:text-base'}>
-        <a href="/#seeds">Featured seeds</a><a href="/#categories">Categories</a><a href="/#plan">Plan your season</a><a href="/#order-guide">How to order</a><a href="/#questions">FAQs</a><a href="/#about-us">About us</a>
-      </nav>
-    </div>
-    <section id="seeds" className={frame + ' py-6'}><ProductLinks featured expanded/><a className={link} href="/shop/">Shop all products <ArrowRight size={18}/></a></section>
-    <section id="categories" className={frame + ' py-12'}><h2 className="text-3xl font-bold text-forest">Shop by category</h2><Categories/></section>
-    <GrowerPlanner/>
+    <section id="seeds" className="market-width"><ProductLinks featured expanded/><a className="more-link" href="/shop/">See the full catalog <ArrowRight size={18}/></a></section>
+    <Buyers/>
+    <Compare/>
+    <TradeBanner/>
+
     <section className={frame+' py-14'}>
       <p className={label+' text-leaf'}>Crop guides</p>
       <h2 className="mt-3 text-3xl font-bold text-forest">Before you choose a variety</h2>
@@ -170,6 +159,7 @@ function Home() {
         </a>)}</div>
       <a href="/crop-guide/" className={link}>All crop guides <ArrowRight size={16}/></a>
     </section>
+    <GrowerPlanner/>
     <section id="order-guide" className="bg-[#f6f1e4]">
       <div className={frame+' py-12'}>
         <h2 className="text-3xl font-bold text-forest">How to order on WhatsApp</h2>
@@ -272,6 +262,7 @@ function Contact() {
 
 export const pages = {
   ...productPages,
+  '/bulk-orders/': ['Bulk seed orders', 'Request a seed quote for a farm, grower group or retail shop.', <BulkOrders/>],
   '/': ['Seeds for Indian growers', 'Explore Tamim Seeds and meet founder Nur Hasan Mondal.', <Home/>],
   '/our-story/': [owner + ' — Founder and owner', 'Meet Nur Hasan Mondal, his community in Laskarpur, his love of cricket and his plans to export Tamim Seeds to Bangladesh.', <Story/>],
   '/shop/': ['Seed catalog', 'Explore vegetable, fruit, herb, flower and field seeds and garden kits.', <Page heading="Shop seeds" intro="Add products to your cart and request current prices and delivery details on WhatsApp."><Categories/><ProductLinks searchable/><h2 className="mt-14 text-3xl font-bold text-forest">Crop selection guides</h2><Grid/></Page>],
@@ -283,12 +274,6 @@ export const pages = {
 
 export function render(path) {
   return <><Navigation path={path}/><main>{pages[path][2]}</main>
-    <footer id="contact" className="bg-forest-dark px-5 py-12 text-center text-white">
-      <a href="/" className="mx-auto mb-6 block w-40"><img src="/tamim-seeds.jpg" alt="Tamim Seeds, a product of Nur International. Sowing a better tomorrow." className="h-36 w-40 rounded-2xl object-cover"/></a>
-      <a href="/our-story/" className="font-display text-xl font-bold text-gold">About Tamim Seeds</a>
-      <div className="mx-auto my-7 flex max-w-3xl flex-wrap justify-center gap-5">{Object.entries(menu).map(([url,name]) => <a key={url} href={url} className="hover:underline">{name}</a>)}</div>
-      <a className="block text-lg font-bold" href={'tel:+' + phone}>+91 6294 478 219</a>
-      <p className="my-4"><a href="/packets/">Packet collection</a> · <a href="/photo-credits/">Photo credits</a></p>
-      <small>© {new Date().getFullYear()} Tamim Seeds · Nur International</small>
-    </footer></>
+    <StoreFooter/>
+  </>
 }

@@ -1,0 +1,105 @@
+.market-width {width:min(1280px,92%);margin-inline:auto}
+.market-hero,.trade-banner{position:relative;isolation:isolate;overflow:hidden;background:#103a26;color:#fff}
+.hero-land,.trade-banner>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.market-hero:before,.trade-banner:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#062817fa 0%,#092d1ded 30%,#0f362285 57%,#092f171c 100%)}
+.hero-inner{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:3%;padding-block:clamp(54px,6vw,94px)}
+.market-kicker{font-size:.78rem;letter-spacing:.18em;font-weight:750;text-transform:uppercase;color:#387054}
+.market-hero .market-kicker,.trade-banner .market-kicker{color:#ffdb6a}
+.hero-copy h1{font-size:clamp(42px,5.25vw,80px);font-weight:800;letter-spacing:-.054em;line-height:1.09;margin-block:20px}
+.hero-copy em{font-family:Georgia,serif;font-weight:400;font-size:1.12em;color:#ffe49a}
+.hero-copy>p:not(.market-kicker),.trade-banner h2+p,.compare-layout h2+p,.bulk-layout h1+p{font-size:clamp(18px,1.55vw,22px);max-width:490px;line-height:1.45}
+.market-actions,.market-actions a,.market-primary,.more-link,.buyer-grid strong,.buyer-grid span,.service-strip a{display:flex;align-items:center;gap:10px;font-weight:700}
+.market-actions{flex-wrap:wrap;gap:16px;margin-top:30px}
+.market-primary,.market-secondary{border-radius:100px;padding:15px 25px;justify-content:center;cursor:pointer}
+.market-primary{background:#f9cc40;color:#12291b}
+.market-primary:hover{background:#ffdb6a}
+.market-secondary{border:1px solid #ffffff90;background:#12291b50}
+.market-secondary:hover{background:#ffffff25}
+.hero-packets{position:relative;display:block;aspect-ratio:1.42;margin-right:4%;filter:drop-shadow(6px 18px 15px #21140466)}
+.hero-packets img{position:absolute;width:41%;height:auto;box-shadow:0 8px 16px #0003;border-radius:3px;transition:transform .4s}
+.hero-packets img:first-child{left:5%;top:11%;transform:rotate(-13deg)}
+.hero-packets img:last-child{right:4%;top:11%;transform:rotate(13deg)}
+.hero-packets img:nth-child(2){left:30%;top:4%;z-index:1;transform:scale(1.09)}
+.hero-packets:hover img:nth-child(2){transform:scale(1.12) translateY(-6px)}
+.service-strip{background:#153e2c;color:white}
+.service-strip>div{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0}
+.service-strip a{justify-content:center;min-height:36px;border-right:1px solid #ffffff33}
+.service-strip a:last-child{border:none}
+.service-strip svg{color:#f9cc40;width:21px}
+.service-strip a:hover,.market-footer a:hover{color:#ffdb6a}
+.market-width h2:not(.market-footer h2),.bulk-layout h1{font-size:clamp(28px,3vw,42px);line-height:1.14;font-weight:800;letter-spacing:-.035em;color:#183f2c}
+.market-width .market-kicker+h2,.bulk-layout h1{margin:12px 0 22px}
+.market-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.more-link,.buyer-grid strong{color:#245838}
+.more-link:hover,.buyer-grid a:hover strong{text-decoration:underline}
+.home-categories{padding-top:54px}
+.home-categories>div+div{grid-template-columns:repeat(6,1fr);gap:16px}
+.home-categories>div+div a{min-height:0;aspect-ratio:.95;padding:16px;font-size:1.05rem;align-items:end}
+.home-categories>div+div svg{display:none}
+.home-categories img,.buyer-grid img{transition:transform .35s}
+.home-categories a:hover img{transform:scale(1.05)}
+#seeds{padding-top:4px}
+#seeds .product-grid{margin-top:28px;gap:24px}
+#seeds [data-search]{box-shadow:0 5px 25px #143b2210}
+#seeds>.more-link{justify-content:center;border:1px solid #28563e;border-radius:60px;width:fit-content;padding:12px 24px;margin:auto}
+.buyer-section,.compare-section,.trade-banner,.bulk-layout{padding-block:clamp(48px,6vw,92px)}
+.buyer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:32px}
+.buyer-grid>a{display:flex;flex-direction:column;background:white;border:1px solid #d8e2dc;border-radius:22px;overflow:hidden}
+.buyer-grid img{width:100%;aspect-ratio:2;object-fit:cover}
+.buyer-grid a>div{padding:24px;display:flex;flex-direction:column;flex:1}
+.buyer-grid span{color:#397050}
+.buyer-grid h3{font-weight:800;font-size:1.4rem;letter-spacing:-.025em;color:#183f2c;margin:10px 0}
+.buyer-grid p{color:#556557;flex:1;font-size:17px}
+.buyer-grid strong{margin-top:22px}
+.compare-section{background:#f5efdf}
+.compare-layout,.bulk-layout{display:grid;grid-template-columns:.9fr 1fr;align-items:center;gap:8%}
+.compare-box{border:1px solid #dae2d9;background:white;padding:clamp(18px,3vw,36px);border-radius:24px;box-shadow:0 14px 35px #43330b0d}
+.compare-box label{display:block;font-weight:700;color:#183f2c;min-width:0}
+.compare-box :is(input,textarea,select){display:block;font-size:16px;font-weight:400;width:100%;margin:6px 0 16px;padding:12px;background:#f7faf7;border:1px solid #cbd9cd;border-radius:10px}
+.compare-inputs{display:grid;grid-template-columns:1fr 85px;gap:14px}
+#compare-lines>div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #d8e2dc;padding:16px 0}
+#compare-lines small{display:block;font-size:14px;color:#566858}
+#compare-lines strong{font-size:20px;color:#183f2c}
+#compare-lines button{background:#153e2c;color:white;font-weight:700;cursor:pointer;border-radius:30px;padding:12px 16px}
+.small-print{font-size:15px;color:#57675e;margin:14px 0}
+.trade-banner>img{left:40%;width:60%;object-position:center 45%}
+.trade-banner:before{background:linear-gradient(90deg,#123725 42%,#12372500 90%)}
+.trade-banner .market-width>div{max-width:570px}
+.trade-banner .market-width h2{color:white}
+.market-footer{background:#071f17;color:#f2f6ef;padding:48px 0 24px}
+.footer-links{display:grid;grid-template-columns:1.35fr repeat(3,1fr);gap:26px}
+.footer-links a{display:block;margin:10px 0}
+.footer-links img{width:134px;height:112px;object-fit:cover;border-radius:14px}
+.footer-links h2{font-size:18px;font-weight:700;color:#f9cc40;margin-bottom:18px}
+.market-footer .market-width>p{border-top:1px solid #ffffff30;margin-top:32px;padding-top:20px;font-size:14px}
+@media(max-width:960px){
+.home-categories>div+div{grid-template-columns:repeat(3,1fr)}
+.home-categories>div+div a{aspect-ratio:1.45}
+.buyer-grid a>div{padding:16px}
+.service-strip a{font-size:14px}
+}
+@media(max-width:760px){
+.hero-inner,.compare-layout,.bulk-layout,.buyer-grid{grid-template-columns:1fr;gap:26px}
+.hero-inner{padding:36px 0 30px}
+.hero-copy h1{font-size:clamp(38px,10.8vw,60px);margin:12px 0}
+.hero-copy>p:not(.market-kicker){font-size:17px;max-width:365px}
+.market-actions{margin-top:20px;gap:10px}
+.market-primary,.market-secondary{padding:13px 16px;font-size:15px}
+.hero-packets{width:min(77%,340px);margin:auto;aspect-ratio:1.36}
+.market-hero:before{background:linear-gradient(165deg,#092c1cf7 9%,#10351fd9 44%,#142f1112 92%)}
+.service-strip>div,.footer-links{grid-template-columns:1fr 1fr}
+.service-strip>div{padding:8px 0}
+.service-strip a{border:0;justify-content:start;gap:6px;min-height:44px}
+.home-categories{padding-top:34px}
+.home-categories>div+div{gap:9px;margin:18px 0}
+.home-categories>div+div a{aspect-ratio:.88;padding:8px;font-size:14px;line-height:1.22;border-radius:12px}
+#seeds .product-grid{gap:10px;margin-top:18px}
+.buyer-grid{gap:16px}
+.buyer-grid img{aspect-ratio:2.6}
+.trade-banner>img{left:0;width:100%}
+.trade-banner:before{background:#0b301edb}
+.compare-inputs{grid-template-columns:1fr 68px;gap:8px}
+#compare-lines>div{flex-wrap:wrap}
+#compare-lines button{padding:11px 13px}
+.footer-links{font-size:15px;gap:16px}
+}

@@ -1,6 +1,14 @@
-import { loadCatalog } from './live-catalog.js?v=5'
+import { loadCatalog } from './live-catalog.js?v=6'
 ;(async () => {
   const key = 'tamim.cart.v1'
+  document.getElementById('bulk-form')?.addEventListener('submit',event=>{
+    event.preventDefault()
+    const {buyer,customer,order,pin,timing}=Object.fromEntries(new FormData(event.target))
+    const message=['Hello Tamim Seeds, please share a bulk quote.',
+      'Buyer: '+customer+' ('+buyer+')', 'Requirements:',order,'Delivery PIN: '+pin,
+      'Needed by: '+timing,'Please confirm available packs, pricing, freight and dispatch date.'].join('\n')
+    location.assign('https://wa.me/916294478219?text='+encodeURIComponent(message))
+  })
   document.getElementById('season-plan')?.addEventListener('submit',event=>{
     event.preventDefault()
     const {space,crop,district,month}=Object.fromEntries(new FormData(event.target))
@@ -24,6 +32,42 @@ import { loadCatalog } from './live-catalog.js?v=5'
   const pin = byId('pin')
   const checkout = byId('checkout')
   const status = byId('cart-status')
+  const productSelect=byId('compare-product')
+  if (productSelect && catalog) {
+    const quantity=byId('compare-count')
+    const lines=byId('compare-lines')
+    const items=[...catalog.items].sort((a,b)=>a.title.localeCompare(b.title))
+    productSelect.replaceChildren(...items.map(p=>new Option(p.title,p.slug)))
+    function compare() {
+      const item=items.find(p=>p.slug===productSelect.value)
+      const count=quantity.valueAsNumber
+      if (!item) { lines.textContent='Please contact us for product availability.'; return }
+      if (!Number.isInteger(count) || count<1 || count>999) {
+        lines.textContent='Enter a whole number from 1 to 999.'
+        return
+      }
+      lines.replaceChildren(...item.packs.map(pack=>{
+        const row=document.createElement('div')
+        const size=document.createElement('div')
+        size.textContent=pack.label
+        const each=document.createElement('small')
+        each.textContent=money(pack.paise)+' × '+count
+        size.append(each)
+        const total=document.createElement('strong')
+        total.textContent=money(pack.paise*count)
+        const add=document.createElement('button')
+        add.type='button'
+        add.textContent='Add '+count
+        add.setAttribute('aria-label','Add '+count+' × '+item.title+' '+pack.label+' to cart')
+        Object.assign(add.dataset,{add:item.slug,pack:pack.id,label:pack.label,name:item.title,count:String(count)})
+        row.append(size,total,add)
+        return row
+      }))
+    }
+    quantity.addEventListener('input',compare)
+    productSelect.addEventListener('change',compare)
+    compare()
+  }
   let timer
   const narrow = matchMedia('(max-width: 639px)')
   function compactPacks() {
@@ -93,10 +137,10 @@ import { loadCatalog } from './live-catalog.js?v=5'
     const button = event.target.closest('[data-add],[data-change]')
     if (!button) return
     const selected = button.closest('[data-picker]')?.querySelector('select').selectedOptions[0]
-    const slug = selected?.value || button.closest('[data-row]').dataset.row
+    const slug = button.dataset.pack || selected?.value || button.closest('[data-row]').dataset.row
     const count = cart[slug] || 0
-    const next = button.dataset.change === 'remove' ? 0 : count + Number(button.dataset.change || 1)
-    if (next > 999) return
+    const next = button.dataset.change === 'remove' ? 0 : count + Number(button.dataset.change || button.dataset.count || 1)
+    if (next > 999) return alert('The cart limit is 999 packs per size. Use Bulk orders for larger quantities.')
     if (next > 0) cart[slug] = next
     else delete cart[slug]
     try { localStorage.setItem(key, JSON.stringify(cart)) }
@@ -108,7 +152,7 @@ import { loadCatalog } from './live-catalog.js?v=5'
     }
     refresh()
     if (button.dataset.add) {
-      status.textContent = button.dataset.name + ' (' + selected.dataset.label + ') added · View cart →'
+      status.textContent = button.dataset.name + ' (' + (button.dataset.label || selected.dataset.label) + ') added · View cart →'
       status.hidden = false
       clearTimeout(timer)
       timer = setTimeout(() => { status.hidden = true }, 4000)

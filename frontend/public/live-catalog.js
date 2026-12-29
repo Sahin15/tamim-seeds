@@ -154,5 +154,5 @@ export async function loadCatalog(money) {
     row.dataset.paise=value
     row.querySelector('p').textContent=row.dataset.label+' · '+money(value)+' each'
   }
-  return {amounts,version}
+  return {amounts,version,items}
 }
