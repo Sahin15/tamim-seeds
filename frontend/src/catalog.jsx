@@ -263,13 +263,13 @@ function Contact() {
 export const pages = {
   ...productPages,
   '/bulk-orders/': ['Bulk seed orders', 'Request a seed quote for a farm, grower group or retail shop.', <BulkOrders/>],
-  '/': ['Seeds for Indian growers', 'Explore Tamim Seeds and meet founder Nur Hasan Mondal.', <Home/>],
+  '/': ['Tamim Seeds | Vegetable, Flower & Field Seeds for Indian Growers', 'Shop Tamim Seeds from Nur International for vegetables, herbs, flowers and field crops. Compare pack sizes, explore growing guides and order on WhatsApp.', <Home/>],
   '/our-story/': [owner + ' — Founder and owner', 'Meet Nur Hasan Mondal, his community in Laskarpur, his love of cricket and his plans to export Tamim Seeds to Bangladesh.', <Story/>],
   '/shop/': ['Seed catalog', 'Explore vegetable, fruit, herb, flower and field seeds and garden kits.', <Page heading="Shop seeds" intro="Add products to your cart and request current prices and delivery details on WhatsApp."><Categories/><ProductLinks searchable/><h2 className="mt-14 text-3xl font-bold text-forest">Crop selection guides</h2><Grid/></Page>],
   '/crop-guide/': ['Crop guides', 'Compare six crops for your garden or farm.', <Guides/>],
   '/farmer-support/': ['Farmer support', 'Get help with varieties, pack sizes and sowing questions.', <Support/>],
   '/contact/': ['Contact us', 'Call Tamim Seeds or ask about seeds on WhatsApp.', <Contact/>],
-  ...Object.fromEntries(crops.map(c => [c.url, [c.name + ' seeds', c.question + ' Ask about pack sizes and availability.', <Crop crop={c}/>]])),
+  ...Object.fromEntries(crops.map(c => [c.url, [c.name + ' seed selection guide', c.question + ' Ask about pack sizes and availability.', <Crop crop={c}/>]])),
 }
 
 export function render(path) {

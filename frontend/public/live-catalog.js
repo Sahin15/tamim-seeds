@@ -126,6 +126,8 @@ export async function loadCatalog(money) {
       if (card) card.remove()
       if (page) {
         document.title='Product unavailable | Tamim Seeds'
+        document.querySelector('meta[name="robots"]').content='noindex,follow'
+        document.querySelector('script[type="application/ld+json"]')?.remove()
         const back=node('a','Browse available seeds','underline')
         back.href='/shop/'
         page.replaceChildren(node('h1','This product is no longer available','text-2xl font-bold'),back)
@@ -143,6 +145,17 @@ export async function loadCatalog(money) {
     }
     if (page) {
       document.title=p.title+' | Tamim Seeds'
+      document.querySelector('meta[name="description"]').content=p.description
+      const schema=document.querySelector('script[type="application/ld+json"]')
+      if (schema) {
+        const data=JSON.parse(schema.textContent)
+        const product=data['@graph'].find(entry=>entry['@type']==='Product')
+        Object.assign(product,{name:p.title,description:p.description,image:new URL(image(p),location.origin).href,category:p.group})
+        const trail=data['@graph'].find(entry=>entry['@type']==='BreadcrumbList').itemListElement
+        Object.assign(trail.at(-2),{name:p.group,item:location.origin+'/category/'+p.group+'/'})
+        trail.at(-1).name=p.title
+        schema.textContent=JSON.stringify(data)
+      }
       page.querySelector('h1').textContent=p.title
       page.querySelector('h1 + p').textContent=p.description
       const groupLink=page.previousElementSibling.querySelector('a:last-child')

@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, access } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { buildPackets } from './packets.mjs'
+import { searchMeta, indexable } from './search-meta.mjs'
 
 const out = 'dist-static'
 const shell = await readFile(out + '/index.html', 'utf8')
@@ -16,7 +17,6 @@ try {
   await buildPackets(products, out)
   const urls = Object.keys(pages)
   for (const path of urls) {
-    const [title, description] = pages[path]
     const content = renderToStaticMarkup(render(path))
     if ((content.match(/<h1\b/g) || []).length !== 1) throw Error('Check heading ' + path)
     for (const [, href] of content.matchAll(/href="(\/[^"]*)"/g)) {
@@ -25,15 +25,15 @@ try {
     }
     for (const [, src] of content.matchAll(/src="(\/[^"]*)"/g)) await access(out + src)
     const html = shell.replace('type="image/svg+xml" href="/favicon.svg"', 'type="image/jpeg" href="/tamim-seeds.jpg"')
-      .replace(/<title>.*?<\/title>/, '<title>' + title + ' | Tamim Seeds</title>')
-      .replace(/<meta\s+name="description"[^>]+>/, '<meta name="description" content="' + description + '" />')
-      .replace('</head>', '<meta name="theme-color" content="#1b4332"/><link rel="stylesheet" href="/mobile.css?v=10"/><link rel="stylesheet" href="/market.css"/><link rel="canonical" href="https://tamimseeds.com' + path + '" /><script type="module" src="/storefront.js?v=10"></script></head>')
+      .replace(/<meta\s+name="description"[^>]+>/, '')
+      .replace(/<title>.*?<\/title>/, () => searchMeta(path,pages,products))
+      .replace('</head>', '<meta name="theme-color" content="#1b4332"/><link rel="stylesheet" href="/mobile.css?v=10"/><link rel="stylesheet" href="/market.css"/><script type="module" src="/storefront.js?v=11"></script></head>')
       .replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
     await mkdir(out + path, { recursive: true })
     await writeFile(out + path + 'index.html', html)
   }
   await writeFile(out + '/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    urls.map(p => '<url><loc>https://tamimseeds.com' + p + '</loc></url>').join('') + '</urlset>')
+    urls.filter(indexable).map(p => '<url><loc>https://tamimseeds.com' + p + '</loc></url>').join('') + '</urlset>')
   console.log('Verified and rendered', urls.length, 'pages')
 } finally {
   await vite.close()

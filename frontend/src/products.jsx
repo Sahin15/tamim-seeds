@@ -253,5 +253,6 @@ export const productPages = Object.fromEntries([
   ['/packets/', ['Packet collection', 'Explore all Tamim Seeds packet designs.', <Collection/>]],
   ['/photo-credits/', ['Photography credits', 'Crop photography sources and licences.', <Credits/>]],
   ...Object.entries(groups).map(([key,[name,intro]]) => [category(key), [name, intro, <Category group={key}/>]]),
-  ...products.map(p => [p.url, [p.title, p.use + '. Enquire about ' + p.title + ' at Tamim Seeds.', <Product item={p}/>]]),
+  ...products.map(p => [p.url, [p.title+' – Pack sizes & growing guide',
+    'Shop '+p.title.toLowerCase()+' from Tamim Seeds. '+p.use+'. Compare pack prices, check sowing and harvest times, and order on WhatsApp.', <Product item={p}/>]]),
 ])
