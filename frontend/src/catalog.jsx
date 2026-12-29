@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, MessageCircle, Sprout, Phone } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MessageCircle, Sprout, Phone, MapPin } from 'lucide-react'
 
 const crops = [
   ['Tomato', 'How will you use your tomatoes?', 'For salads, ask about fruit size and texture. For sauces, ask about flesh and moisture. If you grow in pots, check the mature plant size and whether it needs a stake.'],
@@ -58,11 +58,11 @@ function Founder({ full = false }) {
         </figcaption>
       </figure>
       <div>
-        <p className={label}>The founder of Tamim Seeds</p>
+        <p className={label + ' flex items-center gap-2'}><MapPin size={16}/>Laskarpur · Founder’s story</p>
         <Heading className={title + ' mt-4'}>{full ? owner : 'Meet ' + owner}</Heading>
-        <p className="my-5 text-xl leading-relaxed">Nur Hasan Mondal is the founder and owner of Tamim Seeds, a Nur International brand. His team helps growers choose seeds for their land and season.</p>
-        {full ? <p className="text-lg leading-relaxed">Two growers might both ask for tomato seeds. One has a sunny balcony and room for two pots. The other is planting a field and needs fruit that travels well to market. Their questions about the same crop lead to very different choices.</p> :
-          <a className={link} href="/our-story/">Read his story <ArrowRight size={18}/></a>}
+        <p className="my-5 text-xl leading-relaxed">In his home village of Laskarpur, Nur Hasan Mondal is known for his kindness, his charitable work and the cricket tournaments he organises.</p>
+        <p className="mb-5 text-lg leading-relaxed">As founder and owner of Tamim Seeds, he has a dream for the name on each packet. He wants growers around the world to recognise it, starting with farmers in Bangladesh.</p>
+        {!full && <a className={link} href="/our-story/">Read his story <ArrowRight size={18}/></a>}
       </div>
     </div>
   </section>
@@ -70,13 +70,17 @@ function Founder({ full = false }) {
 
 function Story() {
   return <><Founder full/>
-    <article className="mx-auto max-w-3xl space-y-5 px-5 py-14 text-lg leading-relaxed">
-      <h2 className="text-3xl font-bold text-forest">From choosing a variety to opening the pack</h2>
-      <p>At Tamim Seeds, Mondal’s work brings together two parts of growing that often come up in the same conversation. Which variety suits this plot? And what can a grower learn about the seeds inside a sealed packet?</p>
-      <p>The first question starts with the grower. Location, sowing month and the intended harvest help the team compare varieties. The second starts with the seed lot. Germination, purity and moisture checks are part of the way Nur International assesses seed quality.</p>
-      <h2 className="text-3xl font-bold text-forest">A direct line to the team</h2>
-      <p>You can bring your own crop question to Tamim Seeds by phone or WhatsApp. If you already have a packet, a photo of its label helps the team identify the variety and batch.</p>
-      <a href="/contact/" className={link}>Contact Tamim Seeds <ArrowRight size={18}/></a>
+    <article className="mx-auto max-w-3xl space-y-5 px-5 py-14 text-xl leading-relaxed">
+      <h2 className="text-3xl font-bold text-forest">At home in Laskarpur</h2>
+      <p>For Nur Hasan Mondal, one of the pleasures of village life is a game of cricket. He loves to play, and he also takes on the work of organising local tournaments. Those match days give neighbours a chance to gather, cheer on their teams and enjoy the game together.</p>
+      <p>His contribution to Laskarpur extends beyond the cricket ground. People in the village know him for his generosity and his willingness to help others. His philanthropic work has earned him the affection and respect of his community.</p>
+      <div className="my-10 border-y border-line py-8">
+        <p className={label + ' text-leaf'}>His vision for Tamim Seeds</p>
+        <h2 className="mt-3 text-3xl font-bold text-forest">Looking towards Bangladesh</h2>
+        <p className="mt-5">From modest beginnings in Laskarpur, Mondal founded Tamim Seeds, a brand of Nur International. His ambition is to build a seed brand that farmers recognise and ask for by name, both in India and abroad.</p>
+        <p className="mt-5">His first international goal is to export Tamim Seeds to Bangladesh. For Mondal, seeing farmers in Bangladesh choose a packet bearing the Tamim Seeds name would mark a personal milestone on the journey that began in his village.</p>
+      </div>
+      <a href="/shop/" className={link}>Explore Tamim Seeds <ArrowRight size={18}/></a>
     </article></>
 }
 
@@ -179,7 +183,7 @@ function Contact() {
 
 export const pages = {
   '/': ['Seeds for Indian growers', 'Explore Tamim Seeds and meet founder Nur Hasan Mondal.', <Home/>],
-  '/our-story/': [owner + ' — Founder and owner', 'Meet Nur Hasan Mondal and discover the work of Tamim Seeds, a Nur International brand.', <Story/>],
+  '/our-story/': [owner + ' — Founder and owner', 'Meet Nur Hasan Mondal, his community in Laskarpur, his love of cricket and his plans to export Tamim Seeds to Bangladesh.', <Story/>],
   '/shop/': ['Seed catalog', 'Compare vegetable and flower seeds and enquire about availability.', <Page heading="Seed catalog" intro="Choose a crop to explore variety options and ask about current prices."><Grid/></Page>],
   '/crop-guide/': ['Crop guides', 'Compare six crops for your garden or farm.', <Guides/>],
   '/farmer-support/': ['Farmer support', 'Get help with varieties, pack sizes and sowing questions.', <Support/>],
