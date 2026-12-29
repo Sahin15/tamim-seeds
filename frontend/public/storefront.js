@@ -20,6 +20,7 @@ import { loadCatalog } from './live-catalog.js?v=8'
   try {
     catalog = await loadCatalog(money)
   } catch {
+    document.getElementById('cart-loading')?.remove()
     const message = document.createElement('p')
     message.className='bg-gold p-4 text-center font-bold'
     message.textContent='Live prices unavailable. Refresh to try again or contact us on +91 6294 478 219.'
@@ -121,6 +122,7 @@ import { loadCatalog } from './live-catalog.js?v=8'
       row.querySelector('[data-line]').textContent = money(n * price)
       lines.push(row.dataset.name + ' (' + row.dataset.label + ') × ' + n + ' @ ' + money(price) + ' = ' + money(n * price))
     }
+    byId('cart-loading')?.remove()
     byId('empty').hidden = lines.length > 0
     byId('order').hidden = !lines.length
     byId('summary').textContent = total + (total === 1 ? ' item' : ' items') + ' in your cart'
@@ -130,7 +132,8 @@ import { loadCatalog } from './live-catalog.js?v=8'
       'Estimated total before delivery: ' + money(subtotal),
       pin.value ? 'Delivery PIN: ' + pin.value : '',
       'Please confirm pack sizes, availability and the total including delivery.'].filter(Boolean).join('\n')
-    checkout.href = 'https://wa.me/916294478219?text=' + encodeURIComponent(message)
+    if (pin.validity.valid) checkout.href = 'https://wa.me/916294478219?text=' + encodeURIComponent(message)
+    else checkout.href='#pin'
   }
 
   document.addEventListener('click', event => {
@@ -158,10 +161,25 @@ import { loadCatalog } from './live-catalog.js?v=8'
       timer = setTimeout(() => { status.hidden = true }, 4000)
     }
   })
-  pin?.addEventListener('input', refresh)
+  function validatePin() {
+    const invalid=!pin.validity.valid
+    pin.setAttribute('aria-invalid',String(invalid))
+    byId('pin-error').hidden=!invalid
+    return !invalid
+  }
+  pin?.addEventListener('blur',validatePin)
+  pin?.addEventListener('input',()=>{
+    if (pin.getAttribute('aria-invalid')==='true' || pin.value.length===6) validatePin()
+    refresh()
+  })
+  let checking=false
   checkout?.addEventListener('click', async event => {
     event.preventDefault()
-    if (!pin.reportValidity()) return
+    if (checking) return
+    if (!validatePin()) { pin.focus(); return }
+    checking=true
+    const label=checkout.textContent
+    checkout.textContent='Checking prices…'
     try {
       const response=await fetch('/.netlify/functions/catalog',{cache:'no-store',signal:AbortSignal.timeout(10000)})
       if (!response.ok) throw Error()
@@ -171,8 +189,9 @@ import { loadCatalog } from './live-catalog.js?v=8'
         return
       }
       refresh()
-      if (!byId('order').hidden) location.assign(checkout.href)
+      if (!byId('order').hidden && validatePin()) location.assign(checkout.href)
     } catch { alert('Unable to check the latest prices. Please try again.') }
+    finally { checking=false; checkout.textContent=label }
   })
   function sync() { cart = read(); updatePrices(); refresh() }
   window.addEventListener('pageshow', e => e.persisted ? location.reload() : sync())
@@ -220,6 +239,7 @@ import { loadCatalog } from './live-catalog.js?v=8'
       if(!card.hidden) count++
       grid.append(card)
     }
+    grid.classList.toggle('single-result',count===1)
     byId('shop-count').textContent=count+(count===1?' product':' products')
     byId('no-results').hidden=count>0
     byId('reset-search').hidden=!(query||category.value||sort.value)

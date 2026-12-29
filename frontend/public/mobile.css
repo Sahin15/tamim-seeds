@@ -40,6 +40,8 @@ html:not(.catalog-ready) [data-picker],html:not(.catalog-ready) #empty { visibil
   .product-grid select { padding:6px 2px; height:44px; font-size:14px; margin-bottom:8px }
   .product-grid [data-add] { padding:8px 3px; font-size:15px; min-height:44px }
   .product-grid article:last-child:nth-child(odd) { grid-column:1/-1 }
+  .product-grid.single-result { grid-template-columns:minmax(0,1fr) }
+  .product-grid.single-result .card-info p { display:block }
   [data-row] { padding:12px; gap:10px }
   [data-row] img { width:48px }
   [data-row] > div:first-of-type { min-width:105px }

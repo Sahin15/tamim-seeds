@@ -195,7 +195,8 @@ function Cart() {
   return <div className={wrap}>
     <h1 className={heading}>Your cart</h1>
     <p className="mt-3 mb-7"><a href="/shop/" className="font-bold text-leaf underline">Continue shopping</a></p>
-    <p id="empty" className="rounded-2xl bg-white p-6 text-xl">Your cart is empty. Choose a seed or garden kit to get started.</p>
+    <p id="cart-loading" role="status" className="rounded-2xl bg-white p-6 text-forest">Checking your cart and latest prices…</p>
+    <p id="empty" hidden className="rounded-2xl bg-white p-6 text-xl">Your cart is empty. Choose a seed or garden kit to get started.</p>
     <div id="order" hidden className="grid items-start gap-6 md:grid-cols-[1.6fr_1fr]">
       <div>{products.flatMap(p => options(p.slug).map(pack => <article key={pack.id} data-row={pack.id} data-name={p.title} data-label={pack.label} data-paise={pack.paise} hidden className="mb-3 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-4">
         <img loading="lazy" className="w-16 shadow" src={'/packets/'+p.slug+'.svg'} alt=""/>
@@ -215,8 +216,9 @@ function Cart() {
         <div className="flex flex-wrap justify-between gap-2 border-t border-white/30 pt-4 text-xl font-bold">Estimated total <output id="total" className="text-gold" aria-live="polite"/></div>
         <p className="text-sm">Delivery is extra and will be confirmed before you pay.</p>
         <label className="block">Delivery PIN code (optional)
-          <input id="pin" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" className="mt-2 w-full rounded-xl bg-white p-3 text-ink" placeholder="6 digits"/>
+          <input id="pin" inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}" aria-describedby="pin-error" className="mt-2 w-full rounded-xl bg-white p-3 text-ink" placeholder="6 digits"/>
         </label>
+        <p hidden id="pin-error" role="alert" className="font-bold text-gold">Enter a six-digit PIN starting with 1–9, or leave it blank.</p>
         <p>Send your order in WhatsApp. The team will confirm stock, prices and delivery. No payment is taken here.</p>
         <div className="checkout-bar"><span id="mobile-total"/><a id="checkout" className="block rounded-full bg-gold px-4 py-3 text-center font-bold text-forest-dark">Place order on WhatsApp</a></div>
         <a href="/contact/" className="block text-center underline">Contact the team</a>
