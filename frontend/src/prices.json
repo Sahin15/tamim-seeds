@@ -1,0 +1,166 @@
+{
+  "tomato": [
+    {
+      "label": "10 g",
+      "paise": 12000
+    },
+    {
+      "label": "50 g",
+      "paise": 48000
+    }
+  ],
+  "chilli": [
+    {
+      "label": "10 g",
+      "paise": 15900
+    },
+    {
+      "label": "50 g",
+      "paise": 69900
+    }
+  ],
+  "cucumber": [
+    {
+      "label": "10 g",
+      "paise": 9900
+    },
+    {
+      "label": "25 g",
+      "paise": 21900
+    }
+  ],
+  "okra": [
+    {
+      "label": "50 g",
+      "paise": 9900
+    }
+  ],
+  "brinjal": [
+    {
+      "label": "10 g",
+      "paise": 12900
+    },
+    {
+      "label": "50 g",
+      "paise": 54900
+    }
+  ],
+  "marigold": [
+    {
+      "label": "20 g",
+      "paise": 7900
+    }
+  ],
+  "coriander": [
+    {
+      "label": "50 g",
+      "paise": 8500
+    },
+    {
+      "label": "250 g",
+      "paise": 32000
+    }
+  ],
+  "watermelon": [
+    {
+      "label": "25 g",
+      "paise": 24900
+    },
+    {
+      "label": "50 g",
+      "paise": 45900
+    }
+  ],
+  "palak": [
+    {
+      "label": "50 g",
+      "paise": 7500
+    },
+    {
+      "label": "250 g",
+      "paise": 24000
+    }
+  ],
+  "kitchen-garden-kit": [
+    {
+      "label": "8-Pack Kit",
+      "paise": 29900
+    }
+  ],
+  "mustard": [
+    {
+      "label": "500 g",
+      "paise": 14900
+    },
+    {
+      "label": "1 kg",
+      "paise": 27500
+    }
+  ],
+  "maize": [
+    {
+      "label": "1 kg",
+      "paise": 32000
+    },
+    {
+      "label": "5 kg",
+      "paise": 145000
+    }
+  ],
+  "sunflower": [
+    {
+      "label": "10 g",
+      "paise": 9500
+    },
+    {
+      "label": "25 g",
+      "paise": 21000
+    }
+  ],
+  "sweet-basil": [
+    {
+      "label": "10 g",
+      "paise": 11000
+    },
+    {
+      "label": "25 g",
+      "paise": 24000
+    }
+  ],
+  "muskmelon": [
+    {
+      "label": "25 g",
+      "paise": 22500
+    },
+    {
+      "label": "50 g",
+      "paise": 41000
+    }
+  ],
+  "fenugreek": [
+    {
+      "label": "50 g",
+      "paise": 6900
+    },
+    {
+      "label": "250 g",
+      "paise": 24900
+    }
+  ],
+  "bottle-gourd": [
+    {
+      "label": "10 g",
+      "paise": 11500
+    },
+    {
+      "label": "50 g",
+      "paise": 44000
+    }
+  ],
+  "herb-and-salad-balcony-kit": [
+    {
+      "label": "6-Pack Kit",
+      "paise": 24900
+    }
+  ]
+}

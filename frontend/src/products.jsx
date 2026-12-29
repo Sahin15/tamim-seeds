@@ -1,5 +1,17 @@
 import { ArrowRight, MessageCircle, ShoppingCart } from 'lucide-react'
 import credits from './photo-credits.json'
+import prices from './prices.json'
+
+const money = paise => '₹' + (paise / 100).toLocaleString('en-IN')
+function options(slug) {
+  const packs = [...prices[slug]]
+  if (packs.length === 1) packs.push({ label: '2 × ' + packs[0].label, paise: packs[0].paise * 2 })
+  return packs.map((pack, index) => ({
+    ...pack,
+    // Keep the original key for existing single-product carts.
+    id: index ? slug + ':' + pack.label.replaceAll(' ', '').replace('×','x') : slug,
+  }))
+}
 
 const covers = ['tomato','sweet-basil','watermelon','marigold','maize','kitchen-garden-kit']
 
@@ -61,7 +73,17 @@ function Art({ item, large = false }) {
 }
 
 function Add({ item }) {
-  return <button type="button" data-add={item.slug} data-name={item.title} className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-4 py-3 font-bold text-white hover:bg-leaf"><ShoppingCart size={18}/>Add to cart</button>
+  const packs = options(item.slug)
+  return <div data-picker="" className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="text-sm text-ink-muted">Estimated price</span>
+      <strong data-price="" className="text-2xl text-forest">{money(packs[0].paise)}</strong>
+    </div>
+    <select aria-label={item.title+' pack size'} className="w-full cursor-pointer rounded-xl border border-line bg-canvas px-3 py-3 font-semibold">
+      {packs.map(pack => <option key={pack.id} value={pack.id} data-paise={pack.paise} data-label={pack.label}>{pack.label} · {money(pack.paise)}</option>)}
+    </select>
+    <button type="button" data-add={item.slug} data-name={item.title} className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-4 py-3 font-bold text-white hover:bg-leaf"><ShoppingCart size={18}/>Add to cart</button>
+  </div>
 }
 
 export function ProductLinks({ crop, group, omit, featured, searchable }) {
@@ -105,7 +127,7 @@ function Product({ item }) {
         <h1 className="text-4xl font-extrabold text-forest md:text-5xl">{item.title}</h1>
         <p className="text-lg">{item.description}</p>
         <div className="rounded-xl border-l-4 border-gold bg-white p-5"><h2 className="font-bold">Before you enquire</h2><p>{item.question}</p></div>
-        <p>Prices and pack sizes are confirmed on WhatsApp. Adjust quantities in your cart.</p>
+        <p>Choose a pack size and adjust quantities in your cart. Final prices and delivery are confirmed on WhatsApp.</p>
         <Add item={item}/>
         <a href={'https://wa.me/916294478219?text='+encodeURIComponent(message)} className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark hover:bg-gold-hover"><MessageCircle size={18}/>Check availability</a>
         <p><a href={item.guide ? '/shop/'+item.guide.toLowerCase()+'/' : '/farmer-support/'} className="font-bold text-forest underline">{item.guide ? 'Read the crop guide' : 'Farmer support'}</a></p>
@@ -121,24 +143,28 @@ function Cart() {
     <p className="mt-3 mb-7"><a href="/shop/" className="font-bold text-leaf underline">Continue shopping</a></p>
     <p id="empty" className="rounded-2xl bg-white p-6 text-xl">Your cart is empty. Choose a seed or garden kit to get started.</p>
     <div id="order" hidden className="grid items-start gap-6 md:grid-cols-[1.6fr_1fr]">
-      <div>{products.map(p => <article key={p.slug} data-row={p.slug} data-name={p.title} hidden className="mb-3 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-4">
+      <div>{products.flatMap(p => options(p.slug).map(pack => <article key={pack.id} data-row={pack.id} data-name={p.title} data-label={pack.label} data-paise={pack.paise} hidden className="mb-3 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-4">
         <img loading="lazy" className="w-16 shadow" src={'/packets/'+p.slug+'.svg'} alt=""/>
         <div className="flex-1"><a href={p.url} className="font-display font-bold text-forest">{p.title}</a>
+          <p>{pack.label} · {money(pack.paise)} each</p>
+          <strong data-line="" className="text-lg text-forest"/>
           <button className="mt-2 block cursor-pointer text-sm underline" data-change="remove">Remove</button></div>
         <div className="flex items-center rounded-full border border-line">
-          <button className="size-11 cursor-pointer" data-change="-1" aria-label={'Decrease '+p.name}>−</button>
+          <button className="size-11 cursor-pointer" data-change="-1" aria-label={'Decrease '+p.name+' '+pack.label}>−</button>
           <output className="min-w-6 text-center font-bold">1</output>
-          <button className="size-11 cursor-pointer" data-change="1" aria-label={'Increase '+p.name}>+</button>
+          <button className="size-11 cursor-pointer" data-change="1" aria-label={'Increase '+p.name+' '+pack.label}>+</button>
         </div>
-      </article>)}</div>
+      </article>))}</div>
       <aside className="space-y-4 rounded-2xl bg-forest p-6 text-white">
         <h2 className="text-2xl font-bold">Order request</h2>
         <p id="summary" aria-live="polite"/>
+        <div className="flex flex-wrap justify-between gap-2 border-t border-white/30 pt-4 text-xl font-bold">Estimated total <output id="total" className="text-gold" aria-live="polite"/></div>
+        <p className="text-sm">Delivery is extra and will be confirmed before you pay.</p>
         <label className="block">Delivery PIN code (optional)
           <input id="pin" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" className="mt-2 w-full rounded-xl bg-white p-3 text-ink" placeholder="6 digits"/>
         </label>
-        <p>We’ll confirm pack sizes, stock, delivery and your total on WhatsApp. Review the message before sending. No payment is taken here.</p>
-        <a id="checkout" className="block rounded-full bg-gold px-4 py-3 text-center font-bold text-forest-dark">Request order on WhatsApp</a>
+        <p>Send your order in WhatsApp. The team will confirm stock, prices and delivery. No payment is taken here.</p>
+        <a id="checkout" className="block rounded-full bg-gold px-4 py-3 text-center font-bold text-forest-dark">Place order on WhatsApp</a>
         <a href="/contact/" className="block text-center underline">Contact the team</a>
       </aside>
     </div>
