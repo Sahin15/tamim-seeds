@@ -44,7 +44,7 @@ export default defineConfig({
     apply: (_, env) => env.mode === 'catalog',
     transformIndexHtml: {
       order: 'pre',
-      handler: html => html.replace('/src/main.jsx', '/src/catalog.jsx'),
+      handler: html => html.replace('<script type="module" src="/src/main.jsx"></script>', '<link rel="stylesheet" href="/src/index.css" />'),
     },
   }],
   resolve: {

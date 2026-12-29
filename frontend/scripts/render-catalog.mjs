@@ -1,0 +1,33 @@
+import { mkdir, readFile, writeFile, access } from 'node:fs/promises'
+import { createServer } from 'vite'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+const out = 'dist-static'
+const shell = await readFile(out + '/index.html', 'utf8')
+const vite = await createServer({ configFile: false, appType: 'custom',
+  optimizeDeps: { noDiscovery: true, include: [] },
+  esbuild: { jsx: 'automatic' }, server: { middlewareMode: true, hmr: false, watch: null } })
+try {
+  const { pages, render } = await vite.ssrLoadModule('/src/catalog.jsx')
+  const urls = Object.keys(pages)
+  for (const path of urls) {
+    const [title, description] = pages[path]
+    const content = renderToStaticMarkup(render(path))
+    if ((content.match(/<h1\b/g) || []).length !== 1) throw Error('Check heading ' + path)
+    for (const [, href] of content.matchAll(/href="(\/[^"]*)"/g)) {
+      if (!pages[href.split('#')[0]]) throw Error('Missing page ' + href)
+    }
+    for (const [, src] of content.matchAll(/src="(\/[^"]*)"/g)) await access(out + src)
+    const html = shell.replace(/<title>.*?<\/title>/, '<title>' + title + ' | Tamim Seeds</title>')
+      .replace(/<meta\s+name="description"[^>]+>/, '<meta name="description" content="' + description + '" />')
+      .replace('</head>', '<link rel="canonical" href="https://tamimseeds.com' + path + '" /></head>')
+      .replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
+    await mkdir(out + path, { recursive: true })
+    await writeFile(out + path + 'index.html', html)
+  }
+  await writeFile(out + '/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    urls.map(p => '<url><loc>https://tamimseeds.com' + p + '</loc></url>').join('') + '</urlset>')
+  console.log('Verified and rendered', urls.length, 'pages')
+} finally {
+  await vite.close()
+}

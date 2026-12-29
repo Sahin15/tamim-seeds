@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/free-port.mjs 5173 && vite",
     "build": "vite build",
-    "build:static": "vite build --mode catalog --outDir dist-static",
+    "build:static": "vite build --mode catalog --outDir dist-static && node scripts/render-catalog.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

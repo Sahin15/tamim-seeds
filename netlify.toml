@@ -7,11 +7,11 @@
   NODE_VERSION = "22"
 
 [[redirects]]
-  from = "/shop"
-  to = "/#seeds"
+  from = "/about"
+  to = "/our-story/"
   status = 301
 
 [[redirects]]
-  from = "/contact"
-  to = "/#contact"
+  from = "/owner"
+  to = "/our-story/"
   status = 301

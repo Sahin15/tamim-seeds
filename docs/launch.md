@@ -2,7 +2,9 @@
 
 ## 1. Review the public catalog
 
-The static site uses frontend/src/catalog.jsx and local images in frontend/public/demo. Verify the six crops, images, business name and WhatsApp number +91 6294 478 219 before publishing. Selecting a crop opens a draft WhatsApp enquiry. The customer sends it manually. There is no database, sign-in, admin dashboard, cart, order processing or payment collection on this site.
+The static site uses frontend/src/catalog.jsx, frontend/public/owner-tamim.jpg and local images in frontend/public/demo. The build renders the homepage, founder profile, seed catalog, six crop pages, crop guides, farmer support and contact page as HTML. The WhatsApp buttons open draft enquiries to +91 6294 478 219. The customer sends them manually. There is no database, sign-in, admin dashboard, cart, order processing or payment collection on this site.
+
+The existing Netlify project publishes from main automatically. Use the setup instructions below only for a fresh installation.
 
 Run these commands from the repository root to rebuild and preview.
 

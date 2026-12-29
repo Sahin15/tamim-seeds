@@ -1,58 +1,198 @@
-import { createRoot } from 'react-dom/client'
-import { ArrowDown, ArrowUpRight, MessageCircle, Sprout } from 'lucide-react'
-import './index.css'
+import { ArrowRight, ArrowUpRight, MessageCircle, Sprout, Phone } from 'lucide-react'
 
-const phone = '916294478219'
-const crops = ['Tomato', 'Chilli', 'Okra', 'Cucumber', 'Brinjal', 'Flower']
+const crops = [
+  ['Tomato', 'How will you use your tomatoes?', 'For salads, ask about fruit size and texture. For sauces, ask about flesh and moisture. If you grow in pots, check the mature plant size and whether it needs a stake.'],
+  ['Chilli', 'Fresh green or dried red?', 'Tell us how you plan to use the chillies and how much heat you prefer. If you sell your harvest, include the pod length and colour your buyers look for.'],
+  ['Okra', 'How often can you pick?', 'Think about how often you can visit the plot during harvest. Ask how quickly the pods of each variety grow and what length to pick for tender okra.'],
+  ['Cucumber', 'On the ground or on a trellis?', 'Measure the space your vines can use. Tell us if your plants will grow outdoors or under cover, and ask whether the variety needs pollinating insects.'],
+  ['Brinjal', 'Which shape and colour do you prefer?', 'Long, round and oval brinjals suit different dishes and markets. Describe the fruit you want and share your planting month so the team can narrow down the choices.'],
+  ['Flower', 'Where will the flowers grow?', 'For a balcony, start with pot depth and hours of sunlight. For a flower bed, consider mature height and flowering time. For cut flowers, ask about stem length.'],
+].map(([name, question, note]) => ({
+  name, question, note, photo: '/demo/' + name.toLowerCase() + '.jpg',
+  url: '/shop/' + name.toLowerCase() + '/',
+}))
 
-function enquire(crop) {
-  const message = crop
-    ? `Hello Tamim Seeds, which ${crop.toLowerCase()} seed varieties and pack sizes are available? Please share prices.`
-    : 'Hello Tamim Seeds, can you help me choose seeds for my farm?'
-  return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message)
+const buyingQuestions = {
+  Tomato: 'Is this a compact bush or a climbing variety? How much space should I leave between plants?',
+  Chilli: 'Can I harvest this variety green as well as red? How hot is it compared with a common local chilli?',
+  Okra: 'What colour and length are the pods at picking time? How many pickings should I plan for each week?',
+  Cucumber: 'Is this a slicing or pickling variety? How long will the vines grow?',
+  Brinjal: 'What is the typical weight of each fruit? Can I see an example of its colour and shape?',
+  Flower: 'Is this an annual or a perennial? How many weeks should I allow between sowing and the first flowers?',
 }
 
-function Catalog() {
-  return <>
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-      <a href="/" className="flex items-center gap-2 font-display text-lg font-extrabold text-forest sm:text-2xl">
-        <Sprout size={30} /> Tamim Seeds
-      </a>
-      <a href="#contact" className="rounded-full border border-forest px-5 py-2 font-semibold text-forest">Contact us</a>
-    </header>
-    <main>
-      <section className="relative isolate overflow-hidden bg-forest-dark text-white">
-        <img src="/demo/hero.jpg" alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-forest-dark via-forest-dark/75 to-forest-dark/20" />
-        <div className="mx-auto max-w-6xl px-5 py-20 md:py-32">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gold">Nur International</p>
-          <h1 className="mt-5 max-w-2xl text-5xl leading-tight font-extrabold text-white md:text-7xl">Good seeds for a good harvest</h1>
-          <p className="mt-5 max-w-md text-xl">Explore our crops and ask us about varieties, pack sizes and current prices.</p>
-          <a href="#seeds" className="mt-8 inline-flex items-center gap-3 rounded-full bg-gold px-6 py-3 font-bold text-forest-dark">Browse seeds <ArrowDown size={18} /></a>
-        </div>
-      </section>
-      <section id="seeds" className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="text-3xl font-extrabold text-forest md:text-4xl">Choose a crop</h2>
-        <p className="mt-2 text-lg text-ink-muted">Select a crop to ask about availability on WhatsApp.</p>
-        <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-7">
-          {crops.map(crop => <a key={crop} href={enquire(crop)} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-line hover:ring-leaf">
-            <img loading="lazy" className="aspect-4/3 w-full object-cover" src={'/demo/' + crop.toLowerCase() + '.jpg'} alt="" />
-            <div className="flex items-center justify-between gap-1 p-3 font-display font-bold text-forest md:p-5 md:text-xl">
-              {crop} seeds <ArrowUpRight className="shrink-0" size={18} />
-            </div>
-          </a>)}
-        </div>
-      </section>
-    </main>
-    <footer id="contact" className="bg-forest px-5 py-14 text-center text-white">
-      <h2 className="text-3xl font-bold text-white">Talk to Tamim Seeds</h2>
-      <div className="my-6 flex flex-wrap items-center justify-center gap-6">
-        <a className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark" href={enquire()}><MessageCircle size={20} /> Chat on WhatsApp</a>
-        <a className="text-lg underline underline-offset-4" href={'tel:+' + phone}>+91 6294 478 219</a>
+const phone = '916294478219'
+const frame = 'mx-auto max-w-6xl px-5 sm:px-8'
+const label = 'text-xs font-bold tracking-[0.17em] uppercase'
+const title = 'font-display text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl'
+const button = 'inline-flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark hover:bg-gold-hover'
+const link = 'inline-flex items-center gap-2 font-bold text-forest underline decoration-leaf-bright underline-offset-4'
+const owner = 'Nur Hasan Mondal'
+const menu = { '/': 'Home', '/shop/': 'Seeds', '/our-story/': 'Our story', '/crop-guide/': 'Crop guides', '/farmer-support/': 'Farmer support', '/contact/': 'Contact' }
+
+function Chat({ crop, children }) {
+  const text = crop ? 'Hello Tamim Seeds, please share available ' + crop.toLowerCase() + ' varieties, pack sizes and prices.' : 'Hello Tamim Seeds, can you help me choose seeds for my farm?'
+  return <a className={button} href={'https://wa.me/' + phone + '?text=' + encodeURIComponent(text)}><MessageCircle size={18}/>{children || 'Chat on WhatsApp'}</a>
+}
+
+function Navigation({ path }) {
+  return <header className="border-b border-line bg-white">
+    <div className={frame + ' flex flex-wrap items-center justify-between gap-y-3 py-4'}>
+      <a href="/" className="flex items-center gap-2 font-display text-xl font-extrabold text-forest sm:text-2xl"><Sprout size={30}/>Tamim Seeds</a>
+      <nav aria-label="Main" className="order-last grid w-full grid-cols-3 gap-y-2 border-t border-line pt-3 text-center text-sm font-semibold sm:flex sm:justify-between lg:order-none lg:w-auto lg:gap-6 lg:border-0 lg:pt-0 lg:text-base">
+        {Object.entries(menu).map(([url, name]) => <a key={url} href={url} aria-current={path === url ? 'page' : undefined} className="hover:underline aria-[current=page]:font-bold aria-[current=page]:underline decoration-leaf-bright decoration-2 underline-offset-4">{name}</a>)}
+      </nav>
+      <a href={'tel:+' + phone} className="flex items-center gap-2 rounded-full bg-forest px-4 py-2 font-bold text-white"><Phone size={16}/>Call us</a>
+    </div>
+  </header>
+}
+
+function Founder({ full = false }) {
+  const Heading = full ? 'h1' : 'h2'
+  return <section className="bg-[#f6f1e4] text-forest">
+    <div className={frame + ' grid items-center gap-8 py-10 md:grid-cols-[0.86fr_1.14fr] md:gap-14 md:py-16'}>
+      <figure className="relative mx-auto w-full max-w-md">
+        <img src="/owner-tamim.jpg" width="1024" height="1024" className="w-full rounded-3xl" alt="Nur Hasan Mondal among flowering plants"/>
+        <figcaption className="absolute bottom-4 left-4 rounded-xl bg-forest-dark/90 px-4 py-3 text-white">
+          <p className="font-display font-bold">{owner}</p><p className="text-sm text-gold">Founder &amp; owner</p>
+        </figcaption>
+      </figure>
+      <div>
+        <p className={label}>The founder of Tamim Seeds</p>
+        <Heading className={title + ' mt-4'}>{full ? owner : 'Meet ' + owner}</Heading>
+        <p className="my-5 text-xl leading-relaxed">Nur Hasan Mondal is the founder and owner of Tamim Seeds, a Nur International brand. His team helps growers choose seeds for their land and season.</p>
+        {full ? <p className="text-lg leading-relaxed">Two growers might both ask for tomato seeds. One has a sunny balcony and room for two pots. The other is planting a field and needs fruit that travels well to market. Their questions about the same crop lead to very different choices.</p> :
+          <a className={link} href="/our-story/">Read his story <ArrowRight size={18}/></a>}
       </div>
-      <small>© {new Date().getFullYear()} Tamim Seeds · Nur International</small>
-    </footer>
+    </div>
+  </section>
+}
+
+function Story() {
+  return <><Founder full/>
+    <article className="mx-auto max-w-3xl space-y-5 px-5 py-14 text-lg leading-relaxed">
+      <h2 className="text-3xl font-bold text-forest">From choosing a variety to opening the pack</h2>
+      <p>At Tamim Seeds, Mondal’s work brings together two parts of growing that often come up in the same conversation. Which variety suits this plot? And what can a grower learn about the seeds inside a sealed packet?</p>
+      <p>The first question starts with the grower. Location, sowing month and the intended harvest help the team compare varieties. The second starts with the seed lot. Germination, purity and moisture checks are part of the way Nur International assesses seed quality.</p>
+      <h2 className="text-3xl font-bold text-forest">A direct line to the team</h2>
+      <p>You can bring your own crop question to Tamim Seeds by phone or WhatsApp. If you already have a packet, a photo of its label helps the team identify the variety and batch.</p>
+      <a href="/contact/" className={link}>Contact Tamim Seeds <ArrowRight size={18}/></a>
+    </article></>
+}
+
+function Grid() {
+  return <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-7">
+    {crops.map(c => <a key={c.name} href={c.url} className="overflow-hidden rounded-2xl bg-white ring-1 ring-line hover:ring-leaf">
+      <img loading="lazy" className="aspect-4/3 w-full object-cover" src={c.photo} alt=""/>
+      <div className="flex items-center justify-between p-3 font-display text-sm font-bold text-forest md:p-5 md:text-xl">{c.name} seeds <ArrowUpRight size={16}/></div>
+    </a>)}
+  </div>
+}
+
+function Home() {
+  return <>
+    <section className="relative isolate overflow-hidden bg-forest-dark text-white">
+      <img src="/demo/hero.jpg" alt="" className="absolute inset-0 -z-20 size-full object-cover"/>
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-forest-dark via-forest-dark/75 to-forest-dark/20"/>
+      <div className={frame + ' py-12 md:py-20'}>
+        <p className={label + ' text-gold'}>Nur International</p>
+        <h1 className="mt-4 max-w-2xl text-4xl leading-tight font-extrabold sm:text-6xl">Good seeds for a good harvest</h1>
+        <div className="mt-7 flex flex-wrap items-center gap-5">
+          <a href="/shop/" className={button}>Browse seeds <ArrowRight size={18}/></a>
+          <a className="flex items-center gap-3 font-semibold hover:underline" href="/our-story/"><img src="/owner-tamim.jpg" className="size-12 rounded-full border-2 border-gold" alt=""/>Meet {owner}</a>
+        </div>
+      </div>
+    </section>
+    <Founder/>
+    <section id="seeds" className={frame + ' py-14'}><h2 className="text-3xl font-bold text-forest">Explore our seeds</h2><Grid/></section>
   </>
 }
 
-createRoot(document.getElementById('root')).render(<Catalog />)
+function Page({ heading, intro, children }) {
+  return <section className={frame + ' py-12 md:py-16'}>
+    <p className={label + ' text-leaf'}>Tamim Seeds</p>
+    <h1 className={title + ' mt-3 text-forest'}>{heading}</h1>
+    <p className="mt-4 mb-8 max-w-2xl text-xl text-ink-muted">{intro}</p>
+    {children}
+  </section>
+}
+
+function Crop({ crop }) {
+  return <div className={frame + ' grid items-center gap-8 py-12 md:grid-cols-2'}>
+    <img className="aspect-square w-full rounded-3xl object-cover" src={crop.photo} alt={crop.name}/>
+    <article className="space-y-5">
+      <a href="/shop/" className={link}>← All seeds</a>
+      <h1 className={title + ' text-forest'}>{crop.name} seeds</h1>
+      <h2 className="text-2xl font-bold">{crop.question}</h2>
+      <p className="text-lg leading-relaxed">{crop.note}</p>
+      <div className="rounded-xl bg-[#f6f1e4] p-5">
+        <h2 className={label}>Ask before buying</h2>
+        <p className="mt-2">{buyingQuestions[crop.name]}</p>
+      </div>
+      <p>Share your district and sowing month to check current varieties, pack sizes and prices.</p>
+      <Chat crop={crop.name}>Ask about {crop.name.toLowerCase()} seeds</Chat>
+      <p><a href="/crop-guide/" className={link}>Compare crop guides</a></p>
+    </article>
+  </div>
+}
+
+function Guides() {
+  return <Page heading="Crop guides" intro="Start with the questions that matter for your growing space and harvest.">
+    <div className="grid gap-5 md:grid-cols-2">{crops.map(c => <article className="rounded-2xl border border-line bg-white p-6" key={c.name}>
+      <div className="flex items-center gap-3"><img className="size-14 rounded-full object-cover" src={c.photo} alt=""/><h2 className="text-2xl font-bold text-forest">{c.name}</h2></div>
+      <h3 className="mt-5 text-lg font-bold">{c.question}</h3><p className="my-3 text-lg">{c.note}</p>
+      <a className={link} href={c.url}>View {c.name.toLowerCase()} seeds <ArrowRight size={16}/></a>
+    </article>)}</div>
+  </Page>
+}
+
+const faq = [
+  ['Which variety should I choose?', 'Share your district, planting month, growing space and preferred crop. Mention whether the harvest is for your kitchen or a local market.'],
+  ['How much seed should I buy?', 'Send the size of your plot or the number of containers you have. Ask for the seed count or weight of each available pack before choosing a quantity.'],
+  ['Can I check delivery to my area?', 'Send your six-digit PIN code with the crop and quantity. Ask the team to confirm delivery options and the total cost before ordering.'],
+  ['What if I have a question after sowing?', 'Keep your seed packet. Share a clear photo of the label, the sowing date and a photo of the growing area so the team can review your question.'],
+]
+
+function Support() {
+  return <Page heading="Farmer support" intro="Get help choosing a pack or asking about a crop you’ve already sown.">
+    <div className="mb-8 max-w-3xl">{faq.map(([q,a]) => <details key={q} className="border-t border-line py-5">
+      <summary className="cursor-pointer text-xl font-bold text-forest">{q}</summary><p className="mt-3 text-lg">{a}</p>
+    </details>)}</div><Chat>Ask a crop question</Chat>
+  </Page>
+}
+
+function Contact() {
+  return <Page heading="Contact Tamim Seeds" intro="For seed advice, prices or bulk enquiries, call us or start a conversation on WhatsApp.">
+    <div className="grid gap-5 md:grid-cols-2">
+      <div className="space-y-5 rounded-2xl bg-forest p-7 text-white">
+        <h2 className="text-xl font-bold">Grower enquiries</h2>
+        <a className="block text-2xl font-bold" href={'tel:+' + phone}>+91 6294 478 219</a>
+        <p>Include your crop, district and the quantity you need. You can edit the WhatsApp message before sending it.</p><Chat/>
+      </div>
+      <a className="flex flex-wrap items-center gap-5 rounded-2xl bg-[#f6f1e4] p-7" href="/our-story/">
+        <img className="size-28 rounded-full" src="/owner-tamim.jpg" alt={owner}/>
+        <div><p className={label}>Founder &amp; owner</p><h2 className="my-3 text-xl font-bold">{owner}</h2><span className={link}>Read his story →</span></div>
+      </a>
+    </div>
+  </Page>
+}
+
+export const pages = {
+  '/': ['Seeds for Indian growers', 'Explore Tamim Seeds and meet founder Nur Hasan Mondal.', <Home/>],
+  '/our-story/': [owner + ' — Founder and owner', 'Meet Nur Hasan Mondal and discover the work of Tamim Seeds, a Nur International brand.', <Story/>],
+  '/shop/': ['Seed catalog', 'Compare vegetable and flower seeds and enquire about availability.', <Page heading="Seed catalog" intro="Choose a crop to explore variety options and ask about current prices."><Grid/></Page>],
+  '/crop-guide/': ['Crop guides', 'Compare six crops for your garden or farm.', <Guides/>],
+  '/farmer-support/': ['Farmer support', 'Get help with varieties, pack sizes and sowing questions.', <Support/>],
+  '/contact/': ['Contact us', 'Call Tamim Seeds or ask about seeds on WhatsApp.', <Contact/>],
+  ...Object.fromEntries(crops.map(c => [c.url, [c.name + ' seeds', c.question + ' Ask about pack sizes and availability.', <Crop crop={c}/>]])),
+}
+
+export function render(path) {
+  return <><Navigation path={path}/><main>{pages[path][2]}</main>
+    <footer id="contact" className="bg-forest-dark px-5 py-12 text-center text-white">
+      <a href="/our-story/" className="font-display text-xl font-bold text-gold">Founded by {owner}</a>
+      <div className="mx-auto my-7 flex max-w-3xl flex-wrap justify-center gap-5">{Object.entries(menu).map(([url,name]) => <a key={url} href={url} className="hover:underline">{name}</a>)}</div>
+      <a className="block text-lg font-bold" href={'tel:+' + phone}>+91 6294 478 219</a>
+      <small>© {new Date().getFullYear()} Tamim Seeds · Nur International</small>
+    </footer></>
+}
