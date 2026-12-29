@@ -1,15 +1,18 @@
-import { ArrowRight, Carrot, Cherry, Flower2, Leaf, MessageCircle, Sprout, Wheat } from 'lucide-react'
+import { ArrowRight, MessageCircle } from 'lucide-react'
+import credits from './photo-credits.json'
+
+const covers = ['tomato','sweet-basil','watermelon','marigold','maize','kitchen-garden-kit']
 
 const groups = {
-  vegetables: ['Vegetables', Carrot, 'bg-orange-100', 'Compare fruit shape, colour and harvest habits for your kitchen or local market.'],
-  herbs: ['Herbs and greens', Leaf, 'bg-lime-100', 'Choose between fresh leaves, aromatic herbs and crops grown for their seeds.'],
-  fruits: ['Melons', Cherry, 'bg-rose-100', 'Compare the space your vines need and the fruit size you prefer.'],
-  flowers: ['Flowers', Flower2, 'bg-yellow-100', 'Find flowers for beds, containers or cutting.'],
-  field: ['Field crops', Wheat, 'bg-amber-100', 'Plan a field enquiry around your acreage, sowing window and intended harvest.'],
-  kits: ['Garden kits', Sprout, 'bg-teal-100', 'Compare mixed seed kits for kitchen gardens and balconies.'],
+  vegetables: ['Vegetables', 'Compare fruit shape, colour and harvest habits for your kitchen or local market.'],
+  herbs: ['Herbs and greens', 'Choose between fresh leaves, aromatic herbs and crops grown for their seeds.'],
+  fruits: ['Melons', 'Compare the space your vines need and the fruit size you prefer.'],
+  flowers: ['Flowers', 'Find flowers for beds, containers or cutting.'],
+  field: ['Field crops', 'Plan a field enquiry around your acreage, sowing window and intended harvest.'],
+  kits: ['Garden kits', 'Compare mixed seed kits for kitchen gardens and balconies.'],
 }
 
-const products = [
+export const products = [
   ['vegetables','Tomato','Fresh salads or cooking','For a small patio, ask about compact plants. For a field, compare fruit firmness and how well the harvest travels.','Do you prefer small salad tomatoes or larger fruit for slicing?','Tomato'],
   ['vegetables','Chilli','Green pods or dried spice','Choose a heat level and decide whether to pick the pods green or let them ripen for drying.','What pod length and heat level do you prefer?','Chilli'],
   ['vegetables','Okra','Tender green pods','Picking frequency matters for okra. Compare how quickly pods reach your preferred length between visits to the plot.','How often can you harvest your crop?','Okra'],
@@ -29,7 +32,7 @@ const products = [
   ['kits','Kitchen garden kit','A mixed vegetable garden','List the vegetables your household uses most. Ask for the current seed list, packet weights and which crops suit the same planting window.','How many beds or pots will you plant?'],
   ['kits','Herb and salad balcony kit','Small spaces and containers','Note how many hours of sunlight your balcony receives and the depth of the pots. Ask which herbs and salad leaves are included.','How much sun reaches your balcony?'],
 ].map(([group, name, use, description, question, guide]) => ({
-  group, name, use, description, question, guide,
+  group, name, use, description, question, guide, slug: name.toLowerCase().replaceAll(' ', '-'),
   title: name + (group === 'kits' ? '' : ' seeds'),
   url: '/product/' + name.toLowerCase().replaceAll(' ', '-') + '/',
 }))
@@ -40,18 +43,20 @@ const category = key => '/category/' + key + '/'
 
 export function Categories() {
   return <div className="my-8 grid grid-cols-2 gap-3 md:grid-cols-3">
-    {Object.entries(groups).map(([key,[name,Icon,color]]) =>
-      <a key={key} href={category(key)} className={'flex flex-wrap items-center gap-3 rounded-2xl p-4 font-display font-bold text-forest hover:ring-2 hover:ring-leaf '+color}>
-        <Icon size={26}/><span>{name}</span><ArrowRight className="ml-auto hidden sm:block" size={18}/>
+    {Object.entries(groups).map(([key,[name]],index) =>
+      <a key={key} href={category(key)} className="relative isolate flex min-h-32 items-end justify-between overflow-hidden rounded-2xl bg-forest p-4 font-display font-bold text-white md:min-h-44 md:text-xl">
+        <img src={'/crops/'+covers[index]+'.jpg'} alt="" className="absolute inset-0 -z-20 size-full object-cover"/>
+        <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 to-transparent"/>
+        {name}<ArrowRight className="hidden sm:block" size={20}/>
       </a>)}
   </div>
 }
 
-function Art({ item, large }) {
-  const [,Icon,color] = groups[item.group]
-  if (item.guide && item.guide !== 'Flower') return <img src={'/demo/'+item.guide.toLowerCase()+'.jpg'} alt="" className="size-full object-cover"/>
-  return <div className={'flex size-full items-center justify-center '+color}>
-    <Icon size={large ? 140 : 50} strokeWidth={1.25} className="text-forest"/>
+function Art({ item, large = false }) {
+  return <div className="relative isolate aspect-[1.45] overflow-hidden bg-[#f3eee1]">
+    <img src={'/crops/'+item.slug+'.jpg'} alt={item.name} loading={large ? 'eager' : 'lazy'} className="absolute inset-y-0 right-0 h-full w-[78%] object-cover"/>
+    <div className="absolute inset-0 bg-linear-to-r from-[#f3eee1] via-[#f3eee1]/10 to-transparent"/>
+    <img src={'/packets/'+item.slug+'.svg'} loading={large ? 'eager' : 'lazy'} alt={item.name+' packet design'} className="absolute top-[7%] left-[7%] h-[86%] -rotate-3 drop-shadow-xl transition-transform group-hover:rotate-0"/>
   </div>
 }
 
@@ -60,17 +65,17 @@ export function ProductLinks({ crop, group, omit }) {
   return <section className="my-8">
     <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{omit ? 'More in this category' : crop || group ? 'Products' : 'All products'}</h2>
     <div className={'mt-5 grid gap-4 '+(crop ? '' : 'sm:grid-cols-2 lg:grid-cols-3')}>
-      {list.map(p => <a key={p.url} href={p.url} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-3 hover:border-leaf hover:shadow-sm">
-        <div className="size-20 shrink-0 overflow-hidden rounded-xl"><Art item={p}/></div>
-        <div><h3 className="font-bold text-forest">{p.title}</h3><p className="text-sm text-ink-muted">{p.use}</p></div>
-        <ArrowRight size={16} className="ml-auto shrink-0"/>
+      {list.map(p => <a key={p.url} href={p.url} className="group overflow-hidden rounded-2xl border border-line bg-white hover:border-leaf hover:shadow-lg">
+        <Art item={p}/>
+        <div className="flex items-center justify-between gap-2 p-5"><div><h3 className="text-xl font-bold text-forest">{p.title}</h3><p className="text-ink-muted">{p.use}</p></div>
+        <ArrowRight size={20} className="shrink-0"/></div>
       </a>)}
     </div>
   </section>
 }
 
 function Category({ group }) {
-  const [name,,,intro] = groups[group]
+  const [name,intro] = groups[group]
   return <div className={wrap}>
     <a href="/shop/" className="font-bold text-leaf">← Seed catalog</a>
     <h1 className="mt-6 text-4xl font-extrabold text-forest">{name}</h1>
@@ -85,7 +90,9 @@ function Product({ item }) {
   return <div className={wrap}>
     <nav className="mb-7 flex gap-3 font-bold text-leaf"><a href="/shop/">Seeds</a> / <a href={category(item.group)}>{groups[item.group][0]}</a></nav>
     <div className="grid items-center gap-8 md:grid-cols-2">
-      <div className="aspect-4/3 overflow-hidden rounded-3xl"><Art item={item} large/></div>
+      <figure><div className="overflow-hidden rounded-3xl"><Art item={item} large/></div>
+        <figcaption className="mt-4 text-center text-sm text-ink-muted">Packet design preview · <a className="underline" href={'/packets/'+item.slug+'.svg'}>View full size</a> · <a className="underline" href="/packets/">All packets</a></figcaption>
+      </figure>
       <article className="space-y-5">
         <p className="font-semibold text-leaf">{item.use}</p>
         <h1 className="text-4xl font-extrabold text-forest md:text-5xl">{item.title}</h1>
@@ -100,7 +107,28 @@ function Product({ item }) {
   </div>
 }
 
+function Collection() {
+  return <section className={wrap}><h1 className={heading}>Seed packet collection</h1>
+    <p className="mt-3 text-lg">Explore all 18 front designs. Final packaging and pack sizes may vary.</p>
+    <div className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">{products.map(p =>
+      <article className="rounded-xl border border-line bg-white p-4 text-center" key={p.slug}>
+        <a href={p.url}><img loading="lazy" className="mx-auto w-full max-w-48 shadow-lg" width="600" height="900" src={'/packets/'+p.slug+'.svg'} alt={p.name+' packet'}/><h2 className="mt-5 font-bold text-forest">{p.title}</h2></a>
+        <a className="text-sm underline" download href={'/packets/'+p.slug+'.svg'}>Download SVG</a>
+      </article>)}</div></section>
+}
+
+function Credits() {
+  return <section className={wrap}><h1 className={heading}>Crop photography</h1>
+    <p className="my-5">These photographs illustrate crops and gardens. Images from Wikimedia Commons are framed to fit the website and packet previews. Each photograph and its cropped versions retain the licence shown below.</p>
+    {products.map(p => {
+      const c = credits[p.slug]
+      return <p className="border-t border-line py-3" key={p.slug}><a href={c.source} className="font-bold underline">{p.name}</a> · {c.author} · {c.licenseUrl ? <a href={c.licenseUrl} className="underline">{c.license}</a> : c.license}</p>
+    })}</section>
+}
+
 export const productPages = Object.fromEntries([
-  ...Object.entries(groups).map(([key,[name,,,intro]]) => [category(key), [name, intro, <Category group={key}/>]]),
+  ['/packets/', ['Packet collection', 'Explore all Tamim Seeds packet designs.', <Collection/>]],
+  ['/photo-credits/', ['Photography credits', 'Crop photography sources and licences.', <Credits/>]],
+  ...Object.entries(groups).map(([key,[name,intro]]) => [category(key), [name, intro, <Category group={key}/>]]),
   ...products.map(p => [p.url, [p.title, p.use + '. Enquire about ' + p.title + ' at Tamim Seeds.', <Product item={p}/>]]),
 ])

@@ -9,7 +9,7 @@ const crops = [
   ['Brinjal', 'Which shape and colour do you prefer?', 'Long, round and oval brinjals suit different dishes and markets. Describe the fruit you want and share your planting month so the team can narrow down the choices.'],
   ['Flower', 'Where will the flowers grow?', 'For a balcony, start with pot depth and hours of sunlight. For a flower bed, consider mature height and flowering time. For cut flowers, ask about stem length.'],
 ].map(([name, question, note]) => ({
-  name, question, note, photo: '/demo/' + name.toLowerCase() + '.jpg',
+  name, question, note, photo: '/crops/' + (name === 'Flower' ? 'marigold' : name.toLowerCase()) + '.jpg',
   url: '/shop/' + name.toLowerCase() + '/',
 }))
 
@@ -201,6 +201,7 @@ export function render(path) {
       <a href="/our-story/" className="font-display text-xl font-bold text-gold">Founded by {owner}</a>
       <div className="mx-auto my-7 flex max-w-3xl flex-wrap justify-center gap-5">{Object.entries(menu).map(([url,name]) => <a key={url} href={url} className="hover:underline">{name}</a>)}</div>
       <a className="block text-lg font-bold" href={'tel:+' + phone}>+91 6294 478 219</a>
+      <p className="my-4"><a href="/packets/">Packet collection</a> · <a href="/photo-credits/">Photo credits</a></p>
       <small>© {new Date().getFullYear()} Tamim Seeds · Nur International</small>
     </footer></>
 }

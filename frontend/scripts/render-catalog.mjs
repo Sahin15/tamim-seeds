@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile, access } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { buildPackets } from './packets.mjs'
 
 const out = 'dist-static'
 const shell = await readFile(out + '/index.html', 'utf8')
@@ -9,13 +10,16 @@ const vite = await createServer({ configFile: false, appType: 'custom',
   esbuild: { jsx: 'automatic' }, server: { middlewareMode: true, hmr: false, watch: null } })
 try {
   const { pages, render } = await vite.ssrLoadModule('/src/catalog.jsx')
+  const { products } = await vite.ssrLoadModule('/src/products.jsx')
+  await buildPackets(products, out)
   const urls = Object.keys(pages)
   for (const path of urls) {
     const [title, description] = pages[path]
     const content = renderToStaticMarkup(render(path))
     if ((content.match(/<h1\b/g) || []).length !== 1) throw Error('Check heading ' + path)
     for (const [, href] of content.matchAll(/href="(\/[^"]*)"/g)) {
-      if (!pages[href.split('#')[0]]) throw Error('Missing page ' + href)
+      if (href.endsWith('.svg')) await access(out + href)
+      else if (!pages[href.split('#')[0]]) throw Error('Missing page ' + href)
     }
     for (const [, src] of content.matchAll(/src="(\/[^"]*)"/g)) await access(out + src)
     const html = shell.replace('type="image/svg+xml" href="/favicon.svg"', 'type="image/jpeg" href="/tamim-seeds.jpg"')

@@ -1,0 +1,110 @@
+{
+  "tomato": {
+    "author": "Goldlocki",
+    "source": "https://commons.wikimedia.org/wiki/File:TomateSanMarzano.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "chilli": {
+    "author": "Ashoka Jegroo",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Fat_Red_Cayenne_Pepper.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "okra": {
+    "author": "Geo Lightspeed7",
+    "source": "https://commons.wikimedia.org/wiki/File:Oklahoma-grown_okra.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "cucumber": {
+    "author": "Stephen Ausmus, USDA ARS",
+    "source": "https://commons.wikimedia.org/wiki/File:ARS_cucumber.jpg",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "brinjal": {
+    "author": "JVRKPRASAD",
+    "source": "https://commons.wikimedia.org/wiki/File:Eleven_long_purple_eggplants.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "bottle-gourd": {
+    "author": "KEmel49",
+    "source": "https://commons.wikimedia.org/wiki/File:Calabash_hanging.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "coriander": {
+    "author": "Thamizhpparithi Maari",
+    "source": "https://commons.wikimedia.org/wiki/File:A_scene_of_Coriander_leaves.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "palak": {
+    "author": "suhayl",
+    "source": "https://commons.wikimedia.org/wiki/File:Spinach_4.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "sweet-basil": {
+    "author": "Photo by David J. Stang",
+    "source": "https://commons.wikimedia.org/wiki/File:Ocimum_basilicum_8zz.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "fenugreek": {
+    "author": "Thamizhpparithi Maari",
+    "source": "https://commons.wikimedia.org/wiki/File:Aesthetic_bunch_of_fenugreek_greens.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "watermelon": {
+    "author": "Scott Ehardt",
+    "source": "https://commons.wikimedia.org/wiki/File:Watermelon_seedless.jpg",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "muskmelon": {
+    "author": "USDA photo by Scott Bauer. Image Number K7355-11.",
+    "source": "https://commons.wikimedia.org/wiki/File:Cucumis_melo_var._reticulatus_(photo_by_Scott_Bauer).jpg",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "marigold": {
+    "author": "Kor!An (Корзун Андрей)",
+    "source": "https://commons.wikimedia.org/wiki/File:Tagetes_erecta_in_flowrebed_01.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "sunflower": {
+    "author": "Kor!An (Корзун Андрей)",
+    "source": "https://commons.wikimedia.org/wiki/File:Helianthus_annuus_(cultivar)_02.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "mustard": {
+    "author": "Nafiur Rahman",
+    "source": "https://commons.wikimedia.org/wiki/File:Bangladeshi_mustard_plants.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "maize": {
+    "author": "spurekar",
+    "source": "https://commons.wikimedia.org/wiki/File:Summer_corn_(48286638996).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "kitchen-garden-kit": {
+    "author": "Stevenmattern",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable.garden.jpg",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "herb-and-salad-balcony-kit": {
+    "author": "KVDP",
+    "source": "https://commons.wikimedia.org/wiki/File:HerbalPatch_Lippensgoed_Bulskampveld.jpg",
+    "license": "Public domain",
+    "licenseUrl": null
+  }
+}
