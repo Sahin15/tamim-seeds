@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, MessageCircle, Phone, MapPin } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MessageCircle, ShoppingCart, Search, MapPin } from 'lucide-react'
 import { productPages, ProductLinks, Categories } from './products'
 
 const crops = [
@@ -29,7 +29,7 @@ const title = 'font-display text-4xl leading-tight font-extrabold tracking-tight
 const button = 'inline-flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark hover:bg-gold-hover'
 const link = 'inline-flex items-center gap-2 font-bold text-forest underline decoration-leaf-bright underline-offset-4'
 const owner = 'Nur Hasan Mondal'
-const menu = { '/': 'Home', '/shop/': 'Seeds', '/our-story/': 'Our story', '/crop-guide/': 'Crop guides', '/farmer-support/': 'Farmer support', '/contact/': 'Contact' }
+const menu = { '/': 'Home', '/shop/': 'Shop seeds', '/our-story/': 'Our story', '/crop-guide/': 'Crop guides', '/farmer-support/': 'Farmer support', '/contact/': 'Contact' }
 
 function Chat({ crop, children }) {
   const text = crop ? 'Hello Tamim Seeds, please share available ' + crop.toLowerCase() + ' varieties, pack sizes and prices.' : 'Hello Tamim Seeds, can you help me choose seeds for my farm?'
@@ -38,12 +38,18 @@ function Chat({ crop, children }) {
 
 function Navigation({ path }) {
   return <header className="border-b border-line bg-white">
-    <div className={frame + ' flex flex-wrap items-center justify-between gap-y-3 py-4'}>
-      <a href="/" aria-label="Tamim Seeds home"><img src="/tamim-seeds.jpg" alt="Tamim Seeds" className="h-24 w-32 object-cover sm:h-28 sm:w-36"/></a>
-      <nav aria-label="Main" className="order-last grid w-full grid-cols-3 gap-y-2 border-t border-line pt-3 text-center text-sm font-semibold sm:flex sm:justify-between lg:order-none lg:w-auto lg:gap-6 lg:border-0 lg:pt-0 lg:text-base">
+    <div className="bg-forest py-2 text-center text-sm text-white">Need help choosing seeds? <a href={'tel:+'+phone} className="font-bold text-gold">+91 6294 478 219</a></div>
+    <div className={frame + ' flex flex-wrap items-center justify-between gap-y-2 py-2'}>
+      <a href="/" aria-label="Tamim Seeds home"><img src="/tamim-seeds.jpg" alt="Tamim Seeds" className="h-20 w-28 object-cover sm:h-24 sm:w-32"/></a>
+      <form role="search" action="/shop/#products" className="order-2 flex w-full max-w-xl items-center rounded-full border border-line bg-canvas pl-5 sm:order-none sm:w-[45%]">
+        <input aria-label="Search products" type="search" name="q" placeholder="Search seeds and garden kits" className="min-w-0 flex-1 py-3"/>
+        <button aria-label="Search" className="cursor-pointer rounded-full bg-gold p-3 text-forest"><Search size={19}/></button>
+      </form>
+      <a href="/cart/" className="flex items-center gap-2 rounded-full bg-forest px-4 py-2 font-bold text-white"><ShoppingCart size={19}/>Cart <span id="cart-count" className="min-w-6 rounded-full bg-gold px-1 text-center text-forest">0</span></a>
+      <nav aria-label="Main" className="order-last grid w-full grid-cols-3 gap-y-2 border-t border-line py-2 text-center text-sm font-semibold sm:flex sm:justify-between lg:text-base">
         {Object.entries(menu).map(([url, name]) => <a key={url} href={url} aria-current={path === url ? 'page' : undefined} className="hover:underline aria-[current=page]:font-bold aria-[current=page]:underline decoration-leaf-bright decoration-2 underline-offset-4">{name}</a>)}
       </nav>
-      <a href={'tel:+' + phone} className="flex items-center gap-2 rounded-full bg-forest px-4 py-2 font-bold text-white"><Phone size={16}/>Call us</a>
+      <a hidden id="cart-status" href="/cart/" role="status" className="fixed right-4 bottom-5 z-50 max-w-[90%] rounded-xl bg-forest-dark px-5 py-4 font-bold text-white shadow-xl"></a>
     </div>
   </header>
 }
@@ -108,8 +114,14 @@ function Home() {
         </div>
       </div>
     </section>
+    <section id="seeds" className={frame + ' py-6'}><ProductLinks featured/><a className={link} href="/shop/">Shop all products <ArrowRight size={18}/></a></section>
     <Founder/>
-    <section id="seeds" className={frame + ' py-14'}><h2 className="text-3xl font-bold text-forest">Explore our seeds</h2><Categories/><a className={link} href="/shop/">View all products <ArrowRight size={18}/></a></section>
+    <section className={frame + ' py-12'}><h2 className="text-3xl font-bold text-forest">Shop by category</h2><Categories/></section>
+    <section className="bg-forest px-5 py-10 text-center text-white">
+      <h2 className="text-3xl font-bold">Contact Tamim Seeds</h2>
+      <p className="my-4 text-lg">Ask about your crop, bulk quantities or delivery to your area.</p>
+      <div className="flex flex-wrap items-center justify-center gap-5"><Chat/><a className="font-bold underline" href="/contact/">All contact options</a></div>
+    </section>
   </>
 }
 
@@ -187,7 +199,7 @@ export const pages = {
   ...productPages,
   '/': ['Seeds for Indian growers', 'Explore Tamim Seeds and meet founder Nur Hasan Mondal.', <Home/>],
   '/our-story/': [owner + ' — Founder and owner', 'Meet Nur Hasan Mondal, his community in Laskarpur, his love of cricket and his plans to export Tamim Seeds to Bangladesh.', <Story/>],
-  '/shop/': ['Seed catalog', 'Explore vegetable, fruit, herb, flower and field seeds and garden kits.', <Page heading="Seed catalog" intro="Browse by category or select a product to ask about varieties, pack sizes and availability."><Categories/><ProductLinks/><h2 className="mt-14 text-3xl font-bold text-forest">Crop selection guides</h2><Grid/></Page>],
+  '/shop/': ['Seed catalog', 'Explore vegetable, fruit, herb, flower and field seeds and garden kits.', <Page heading="Shop seeds" intro="Add products to your cart and request current prices and delivery details on WhatsApp."><Categories/><ProductLinks searchable/><h2 className="mt-14 text-3xl font-bold text-forest">Crop selection guides</h2><Grid/></Page>],
   '/crop-guide/': ['Crop guides', 'Compare six crops for your garden or farm.', <Guides/>],
   '/farmer-support/': ['Farmer support', 'Get help with varieties, pack sizes and sowing questions.', <Support/>],
   '/contact/': ['Contact us', 'Call Tamim Seeds or ask about seeds on WhatsApp.', <Contact/>],

@@ -1,4 +1,4 @@
-import { ArrowRight, MessageCircle } from 'lucide-react'
+import { ArrowRight, MessageCircle, ShoppingCart } from 'lucide-react'
 import credits from './photo-credits.json'
 
 const covers = ['tomato','sweet-basil','watermelon','marigold','maize','kitchen-garden-kit']
@@ -60,16 +60,23 @@ function Art({ item, large = false }) {
   </div>
 }
 
-export function ProductLinks({ crop, group, omit }) {
-  const list = products.filter(p => (!crop || p.guide === crop) && (!group || group === p.group) && p !== omit)
-  return <section className="my-8">
-    <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{omit ? 'More in this category' : crop || group ? 'Products' : 'All products'}</h2>
+function Add({ item }) {
+  return <button type="button" data-add={item.slug} data-name={item.title} className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-4 py-3 font-bold text-white hover:bg-leaf"><ShoppingCart size={18}/>Add to cart</button>
+}
+
+export function ProductLinks({ crop, group, omit, featured, searchable }) {
+  const list = products.filter(p => (!crop || p.guide === crop) && (!group || group === p.group) && p !== omit && (!featured || ['tomato','marigold','watermelon'].includes(p.slug)))
+  return <section className="my-8" id={searchable ? 'products' : undefined}>
+    <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{featured ? 'Featured seeds' : omit ? 'More in this category' : crop || group ? 'Products' : 'All products'}</h2>
+    {searchable && <a href="/shop/#products" id="reset-search" hidden className="underline">Clear search and see all seeds</a>}
     <div className={'mt-5 grid gap-4 '+(crop ? '' : 'sm:grid-cols-2 lg:grid-cols-3')}>
-      {list.map(p => <a key={p.url} href={p.url} className="group overflow-hidden rounded-2xl border border-line bg-white hover:border-leaf hover:shadow-lg">
+      {list.map(p => <article key={p.url} data-search={p.title+' '+groups[p.group][0]+' '+p.use} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-leaf hover:shadow-lg">
+        <a href={p.url} className="flex-1">
         <Art item={p}/>
         <div className="flex items-center justify-between gap-2 p-5"><div><h3 className="text-xl font-bold text-forest">{p.title}</h3><p className="text-ink-muted">{p.use}</p></div>
-        <ArrowRight size={20} className="shrink-0"/></div>
-      </a>)}
+        <ArrowRight size={20} className="shrink-0"/></div></a>
+        <div className="px-4 pb-4"><Add item={p}/></div>
+      </article>)}
     </div>
   </section>
 }
@@ -98,12 +105,44 @@ function Product({ item }) {
         <h1 className="text-4xl font-extrabold text-forest md:text-5xl">{item.title}</h1>
         <p className="text-lg">{item.description}</p>
         <div className="rounded-xl border-l-4 border-gold bg-white p-5"><h2 className="font-bold">Before you enquire</h2><p>{item.question}</p></div>
-        <p>Send your district and quantity to confirm availability, pack sizes, prices and delivery.</p>
+        <p>Prices and pack sizes are confirmed on WhatsApp. Adjust quantities in your cart.</p>
+        <Add item={item}/>
         <a href={'https://wa.me/916294478219?text='+encodeURIComponent(message)} className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark hover:bg-gold-hover"><MessageCircle size={18}/>Check availability</a>
         <p><a href={item.guide ? '/shop/'+item.guide.toLowerCase()+'/' : '/farmer-support/'} className="font-bold text-forest underline">{item.guide ? 'Read the crop guide' : 'Farmer support'}</a></p>
       </article>
     </div>
     <ProductLinks group={item.group} omit={item}/>
+  </div>
+}
+
+function Cart() {
+  return <div className={wrap}>
+    <h1 className={heading}>Your cart</h1>
+    <p className="mt-3 mb-7"><a href="/shop/" className="font-bold text-leaf underline">Continue shopping</a></p>
+    <p id="empty" className="rounded-2xl bg-white p-6 text-xl">Your cart is empty. Choose a seed or garden kit to get started.</p>
+    <div id="order" hidden className="grid items-start gap-6 md:grid-cols-[1.6fr_1fr]">
+      <div>{products.map(p => <article key={p.slug} data-row={p.slug} data-name={p.title} hidden className="mb-3 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-4">
+        <img loading="lazy" className="w-16 shadow" src={'/packets/'+p.slug+'.svg'} alt=""/>
+        <div className="flex-1"><a href={p.url} className="font-display font-bold text-forest">{p.title}</a>
+          <button className="mt-2 block cursor-pointer text-sm underline" data-change="remove">Remove</button></div>
+        <div className="flex items-center rounded-full border border-line">
+          <button className="size-11 cursor-pointer" data-change="-1" aria-label={'Decrease '+p.name}>−</button>
+          <output className="min-w-6 text-center font-bold">1</output>
+          <button className="size-11 cursor-pointer" data-change="1" aria-label={'Increase '+p.name}>+</button>
+        </div>
+      </article>)}</div>
+      <aside className="space-y-4 rounded-2xl bg-forest p-6 text-white">
+        <h2 className="text-2xl font-bold">Order request</h2>
+        <p id="summary" aria-live="polite"/>
+        <label className="block">Delivery PIN code (optional)
+          <input id="pin" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" className="mt-2 w-full rounded-xl bg-white p-3 text-ink" placeholder="6 digits"/>
+        </label>
+        <p>We’ll confirm pack sizes, stock, delivery and your total on WhatsApp. Review the message before sending. No payment is taken here.</p>
+        <a id="checkout" className="block rounded-full bg-gold px-4 py-3 text-center font-bold text-forest-dark">Request order on WhatsApp</a>
+        <a href="/contact/" className="block text-center underline">Contact the team</a>
+      </aside>
+    </div>
+    <ProductLinks featured/>
   </div>
 }
 
@@ -127,6 +166,7 @@ function Credits() {
 }
 
 export const productPages = Object.fromEntries([
+  ['/cart/', ['Your cart', 'Review your seed selection and request a quote from Tamim Seeds.', <Cart/>]],
   ['/packets/', ['Packet collection', 'Explore all Tamim Seeds packet designs.', <Collection/>]],
   ['/photo-credits/', ['Photography credits', 'Crop photography sources and licences.', <Credits/>]],
   ...Object.entries(groups).map(([key,[name,intro]]) => [category(key), [name, intro, <Category group={key}/>]]),
