@@ -120,6 +120,7 @@ export async function loadCatalog(money) {
       const chat=page.querySelector('a[href^="https://wa.me/"]')
       chat.href='https://wa.me/916294478219?text='+encodeURIComponent('Please confirm availability for '+p.title)
       if (renamed) {
+        page.querySelector('#growing')?.remove()
         page.querySelector('article > p:first-child').remove()
         page.querySelector('article > div:first-of-type').remove()
         page.querySelector('article > p:last-child').remove()

@@ -1,6 +1,8 @@
 import { ArrowRight, MessageCircle, ShoppingCart } from 'lucide-react'
 import credits from './photo-credits.json'
 import prices from './prices.json'
+import { growing } from './growing'
+import { CalendarDays, Sprout, ShoppingBasket } from 'lucide-react'
 
 const money = paise => '₹' + (paise / 100).toLocaleString('en-IN')
 export function options(slug) {
@@ -88,9 +90,10 @@ function Add({ item }) {
 
 export function ProductLinks({ crop, group, omit, featured, searchable, expanded }) {
   const picks = expanded ? ['tomato','marigold','watermelon','coriander','chilli','maize'] : ['tomato','marigold','watermelon']
-  const list = products.filter(p => (!crop || p.guide === crop) && (!group || group === p.group) && p !== omit && (!featured || picks.includes(p.slug)))
+  const list = omit ? growing[omit.slug][6].split(' ').map(slug => products.find(p => p.slug === slug)) :
+    products.filter(p => (!crop || p.guide === crop) && (!group || group === p.group) && (!featured || picks.includes(p.slug)))
   return <section className="my-8" id={searchable ? 'products' : undefined}>
-    <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{featured ? 'Featured seeds' : omit ? 'More in this category' : crop || group ? 'Products' : 'All products'}</h2>
+    <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{featured ? 'Featured seeds' : omit ? 'Related products' : crop || group ? 'Products' : 'All products'}</h2>
     {searchable && <a href="/shop/#products" id="reset-search" hidden className="underline">Clear search and see all seeds</a>}
     <div className={'mt-5 grid gap-4 '+(crop ? '' : 'product-grid sm:grid-cols-2 lg:grid-cols-3')}>
       {list.map(p => <article key={p.url} data-search={p.title+' '+groups[p.group][0]+' '+p.use} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-leaf hover:shadow-lg">
@@ -115,6 +118,28 @@ function Category({ group }) {
   </div>
 }
 
+function GrowingGuide({ item }) {
+  const [season, harvest, method, sow, care, pick] = growing[item.slug]
+  const facts = [[CalendarDays,'Sowing season',season],[Sprout,'Planting method',method],[ShoppingBasket,item.group === 'flowers' ? 'First flowers' : 'Harvest time',harvest]]
+  return <section id="growing" className="scroll-mt-28 overflow-hidden rounded-3xl border border-line bg-white md:col-span-2">
+    <dl className="grid gap-5 bg-forest p-6 text-white sm:grid-cols-3 sm:p-8">
+      {facts.map(([Icon,label,value]) => <div key={label}>
+        <dt className="flex items-center gap-2 text-sm font-bold text-gold"><Icon size={19}/>{label}</dt>
+        <dd className="mt-1 text-lg font-bold">{value}</dd>
+      </div>)}
+    </dl>
+    <div className="p-6 sm:p-8">
+      <h2 className={heading}>{item.group === 'kits' ? 'How to grow your kit' : 'How to grow '+item.name.toLowerCase()}</h2>
+      <ol className="my-6 grid gap-6 md:grid-cols-3">
+        {['Sow','Care',item.group === 'flowers' ? 'Cut flowers' : 'Harvest'].map((step,i) =>
+          <li key={step}><h3 className="mb-2 flex items-center gap-3 text-xl font-bold text-forest"><span className="grid size-8 place-items-center rounded-full bg-gold text-sm">{i+1}</span>{step}</h3>
+            <p className="leading-7">{[sow,care,pick][i]}</p></li>)}
+      </ol>
+      <p className="border-t border-line pt-4 text-sm text-ink-muted">Planning estimates for the West Bengal plains. Timing varies by variety and weather. Follow your packet instructions or <a className="font-bold text-leaf underline" href="/farmer-support/">ask about your district</a>.</p>
+    </div>
+  </section>
+}
+
 function Product({ item }) {
   const message = 'Hello Tamim Seeds, I am interested in ' + item.title + '. Please confirm availability, pack sizes and prices. My district is '
   return <div className={wrap}>
@@ -127,14 +152,15 @@ function Product({ item }) {
         <p className="font-semibold text-leaf">{item.use}</p>
         <h1 className="text-4xl font-extrabold text-forest md:text-5xl">{item.title}</h1>
         <p className="text-lg">{item.description}</p>
-        <div className="rounded-xl border-l-4 border-gold bg-white p-5"><h2 className="font-bold">Before you enquire</h2><p>{item.question}</p></div>
+        <div className="rounded-xl border-l-4 border-gold bg-white p-4"><p>{item.question}</p><a href="#growing" className="mt-2 inline-block font-bold text-leaf underline">See sowing and harvest guide ↓</a></div>
         <p>Choose a pack size and adjust quantities in your cart. Final prices and delivery are confirmed on WhatsApp.</p>
         <Add item={item}/>
         <a href={'https://wa.me/916294478219?text='+encodeURIComponent(message)} className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-3 font-bold text-forest-dark hover:bg-gold-hover"><MessageCircle size={18}/>Check availability</a>
         <p><a href={item.guide ? '/shop/'+item.guide.toLowerCase()+'/' : '/farmer-support/'} className="font-bold text-forest underline">{item.guide ? 'Read the crop guide' : 'Farmer support'}</a></p>
       </article>
+      <GrowingGuide item={item}/>
     </div>
-    <ProductLinks group={item.group} omit={item}/>
+    <ProductLinks omit={item}/>
   </div>
 }
 
