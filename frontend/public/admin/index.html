@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Manage products | Tamim Seeds</title>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:#153b2a;font:16px/1.45 system-ui}
+header,main{max-width:920px;margin:auto;padding:16px}header,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header img{width:96px;height:76px;object-fit:cover;border-radius:12px}a{color:#165337}
+form,details{background:white;border:1px solid #d9e5d9;padding:18px;border-radius:16px;margin:12px 0}
+#login{max-width:410px;margin:6vh auto}h1{font-size:26px;margin:8px 0}h2{font-size:20px;margin:0}
+label{display:block;flex:1;min-width:100px;font-weight:600}input,select,textarea,button{width:100%;font:inherit;padding:11px;border:1px solid #c5d5c6;border-radius:10px;background:white;color:inherit;margin:5px 0 12px}
+button,summary{cursor:pointer;font-weight:650}button{width:auto;background:#174b33;color:white;border:0;padding-inline:18px}button:disabled{opacity:.55}
+details form{padding:0;border:0}.gold{background:#f4c430;color:#153b2a}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+#notice:not(:empty){position:sticky;top:4px;background:#fff5cb;padding:12px;border-radius:10px;z-index:2}
+#list form{display:grid;gap:12px;align-items:center;grid-template-columns:1fr 2fr auto}
+@media(max-width:650px){#list form{display:block}button{margin-bottom:0}h2{margin-bottom:10px}}
+</style>
+<script defer src="/admin/manage.js"></script></head><body>
+<header><img src="/tamim-seeds.jpg" alt="Tamim Seeds"><a href="/">View store ↗</a><button id="logout" hidden>Sign out</button></header>
+<main><div role="status" id="notice"></div>
+<form id="login" method="post" hidden><h1>Admin sign in</h1>
+<label>Username<input name="username" required autocomplete="username"></label>
+<label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+<button>Sign in</button></form>
+<section id="editor" hidden>
+<h1>Products and prices</h1>
+<details id="new"><summary>＋ Add product</summary>
+<form id="create">
+<label>Product name<input required name="title" maxlength="75" placeholder="Example: Carrot seeds"></label>
+<label>Category<select name="group"><option value="vegetables">Vegetables</option><option value="herbs">Herbs and greens</option><option value="fruits">Melons</option><option value="flowers">Flowers</option><option value="field">Field crops</option><option value="kits">Garden kits</option></select></label>
+<label>Description<textarea required maxlength="500" name="description"></textarea></label>
+<label>Product photo (optional, up to 1.5 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+<div id="packs"></div><div class="bar"><button type="button" id="more" class="gold">＋ Pack size</button><button>Publish product</button></div>
+</form></details>
+<label>Search products<input id="filter" type="search" placeholder="Type a name"></label>
+<div id="list"></div></section>
+</main></body></html>

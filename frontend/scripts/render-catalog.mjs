@@ -10,7 +10,9 @@ const vite = await createServer({ configFile: false, appType: 'custom',
   esbuild: { jsx: 'automatic' }, server: { middlewareMode: true, hmr: false, watch: null } })
 try {
   const { pages, render } = await vite.ssrLoadModule('/src/catalog.jsx')
-  const { products } = await vite.ssrLoadModule('/src/products.jsx')
+  const { products, options } = await vite.ssrLoadModule('/src/products.jsx')
+  await writeFile('netlify/base-catalog.json', JSON.stringify(products.map(({slug, title, group}) =>
+    ({ slug, title, group, packs: options(slug) }))))
   await buildPackets(products, out)
   const urls = Object.keys(pages)
   for (const path of urls) {
@@ -25,7 +27,7 @@ try {
     const html = shell.replace('type="image/svg+xml" href="/favicon.svg"', 'type="image/jpeg" href="/tamim-seeds.jpg"')
       .replace(/<title>.*?<\/title>/, '<title>' + title + ' | Tamim Seeds</title>')
       .replace(/<meta\s+name="description"[^>]+>/, '<meta name="description" content="' + description + '" />')
-      .replace('</head>', '<meta name="theme-color" content="#1b4332"/><link rel="stylesheet" href="/mobile.css"/><link rel="canonical" href="https://tamimseeds.com' + path + '" /><script defer src="/storefront.js?v=3"></script></head>')
+      .replace('</head>', '<meta name="theme-color" content="#1b4332"/><link rel="stylesheet" href="/mobile.css"/><link rel="canonical" href="https://tamimseeds.com' + path + '" /><script type="module" src="/storefront.js?v=4"></script></head>')
       .replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
     await mkdir(out + path, { recursive: true })
     await writeFile(out + path + 'index.html', html)

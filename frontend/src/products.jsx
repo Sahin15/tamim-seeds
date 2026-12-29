@@ -3,7 +3,7 @@ import credits from './photo-credits.json'
 import prices from './prices.json'
 
 const money = paise => '₹' + (paise / 100).toLocaleString('en-IN')
-function options(slug) {
+export function options(slug) {
   const packs = [...prices[slug]]
   if (packs.length === 1) packs.push({ label: '2 × ' + packs[0].label, paise: packs[0].paise * 2 })
   return packs.map((pack, index) => ({
@@ -192,6 +192,7 @@ function Credits() {
 }
 
 export const productPages = Object.fromEntries([
+  ['/product/', ['Product', 'Choose a pack size and order from Tamim Seeds.', <section id="new-product" className={wrap}><h1 className={heading}>Loading product…</h1><a href="/shop/">See all seeds</a></section>]],
   ['/cart/', ['Your cart', 'Review your seed selection and request a quote from Tamim Seeds.', <Cart/>]],
   ['/packets/', ['Packet collection', 'Explore all Tamim Seeds packet designs.', <Collection/>]],
   ['/photo-credits/', ['Photography credits', 'Crop photography sources and licences.', <Credits/>]],

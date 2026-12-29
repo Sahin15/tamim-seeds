@@ -1,5 +1,17 @@
-(() => {
+import { loadCatalog } from './live-catalog.js'
+;(async () => {
   const key = 'tamim.cart.v1'
+  const money = paise => '₹' + (paise / 100).toLocaleString('en-IN')
+  try {
+    await loadCatalog(money)
+  } catch {
+    const message = document.createElement('p')
+    message.className='bg-gold p-4 text-center font-bold'
+    message.textContent='Live prices unavailable. Refresh to try again or contact us on +91 6294 478 219.'
+    document.querySelector('main').prepend(message)
+    return
+  }
+  document.documentElement.classList.add('catalog-ready')
   const byId = id => document.getElementById(id)
   const rows = [...document.querySelectorAll('[data-row]')]
   const pin = byId('pin')
@@ -12,7 +24,6 @@
       option.textContent = option.dataset.label + (narrow.matches ? '' : ' · ' + money(Number(option.dataset.paise)))
     }
   }
-  const money = paise => '₹' + (paise / 100).toLocaleString('en-IN')
   compactPacks()
   narrow.addEventListener('change', compactPacks)
   function updatePrices() {
@@ -26,7 +37,7 @@
   function read() {
     try {
       return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(key) || '{}'))
-        .filter(([slug, n]) => /^[a-z-]+(:[a-zA-Z0-9-]+)?$/.test(slug) && Number.isInteger(n) && n > 0 && n <= 999))
+        .filter(([slug, n]) => /^[a-z0-9-]+(:[a-zA-Z0-9-]+)?$/.test(slug) && Number.isInteger(n) && n > 0 && n <= 999))
     } catch { return {} }
   }
   let cart = read()
@@ -94,9 +105,9 @@
     else refresh()
   })
   function sync() { cart = read(); updatePrices(); refresh() }
-  window.addEventListener('pageshow', sync)
+  window.addEventListener('pageshow', e => e.persisted ? location.reload() : sync())
   window.addEventListener('storage', sync)
-  refresh()
+  sync()
 
   const query = new URLSearchParams(location.search).get('q')?.trim()
   if (query && byId('products')) {

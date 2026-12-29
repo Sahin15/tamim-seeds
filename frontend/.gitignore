@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-static
+netlify/base-catalog.json
 .DS_Store
 *.local
 .env

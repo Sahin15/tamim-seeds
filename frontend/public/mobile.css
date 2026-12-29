@@ -1,4 +1,5 @@
 .mobile-tabs, #mobile-total { display:none }
+html:not(.catalog-ready) [data-picker],html:not(.catalog-ready) #empty { visibility:hidden }
 [hidden] { display:none !important }
 @media (max-width: 639px) {
   /* Keep the hosting badge accessible after the footer, clear of the shopping controls. */
