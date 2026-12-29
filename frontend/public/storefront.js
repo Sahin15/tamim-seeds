@@ -179,16 +179,51 @@ import { loadCatalog } from './live-catalog.js?v=8'
   window.addEventListener('storage', sync)
   sync()
 
-  const query = new URLSearchParams(location.search).get('q')?.trim()
-  if (query && byId('products')) {
-    document.querySelector('input[name="q"]').value = query
-    const terms = query.toLowerCase().split(/\s+/)
-    let matches = 0
-    for (const card of byId('products').querySelectorAll('[data-search]')) {
-      card.hidden = !terms.every(term => card.dataset.search.toLowerCase().includes(term))
-      if (!card.hidden) matches++
-    }
-    byId('products').querySelector('h2').textContent = (matches || 'No') + (matches === 1 ? ' result' : ' results') + ' for “' + query + '”'
-    byId('reset-search').hidden = false
+
+  if (!byId('shop-tools') || !catalog) return
+  const params=new URLSearchParams(location.search)
+  const query=params.get('q')?.trim() || ''
+  const terms=query.toLowerCase().split(/\s+/)
+  const category=byId('shop-category'), sort=byId('shop-sort')
+  const grid=byId('products').querySelector('.product-grid')
+  const aliases={okra:'bhindi ladyfinger ladies finger ঢেঁড়স',brinjal:'baingan eggplant begun বেগুন',fenugreek:'methi মেথি',
+    coriander:'dhania dhone cilantro ধনে',palak:'spinach পালং','bottle-gourd':'lauki lau লাউ',chilli:'chili mirch lonka মরিচ লঙ্কা',
+    cucumber:'kheera shosha শসা',tomato:'tamatar টমেটো',maize:'corn bhutta ভুট্টা',mustard:'sarson সরিষা',watermelon:'tarbooj তরমুজ'}
+  const items=new Map(catalog.items.map(p=>[p.slug,p]))
+  const entries=Array.from(grid.children,card=>{
+    const p=items.get(card.querySelector('[data-add]').dataset.add)
+    const text=[card.dataset.search,p.title,p.description,p.group,aliases[p.slug],...p.packs.map(pack=>pack.label)].join(' ').toLowerCase()
+    return {card,p,text,price:Math.min(...p.packs.map(pack=>pack.paise))}
+  })
+  document.querySelector('input[name="q"]').value=query
+  if(query) byId('products').querySelector('h2').textContent='Results for “'+query+'”'
+  for(const [select,key] of [[category,'category'],[sort,'sort']]){
+    select.value=params.get(key)||''
+    if(select.selectedIndex<0) select.value=''
+    select.addEventListener('change',()=>{
+      if(select.value) params.set(key,select.value)
+      else params.delete(key)
+      const url=new URL(location.href)
+      url.search=params.toString()
+      url.hash='products'
+      history.replaceState(null,'',url)
+      applyFilters()
+    })
   }
+  function applyFilters(){
+    const ordered=entries.slice()
+    if(sort.value==='name') ordered.sort((a,b)=>a.p.title.localeCompare(b.p.title))
+    if(sort.value==='high'||sort.value==='low') ordered.sort((a,b)=>(a.price-b.price)*(sort.value==='high'?-1:1))
+    let count=0
+    for(const {card,p,text} of ordered){
+      card.hidden=!!(category.value && p.group!==category.value) || !terms.every(term=>text.includes(term))
+      if(!card.hidden) count++
+      grid.append(card)
+    }
+    byId('shop-count').textContent=count+(count===1?' product':' products')
+    byId('no-results').hidden=count>0
+    byId('reset-search').hidden=!(query||category.value||sort.value)
+  }
+  byId('shop-tools').hidden=false
+  applyFilters()
 })()

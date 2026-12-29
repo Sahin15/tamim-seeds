@@ -99,7 +99,29 @@ export function ProductLinks({ crop, group, omit, featured, searchable, expanded
     products.filter(p => (!crop || p.guide === crop) && (!group || group === p.group) && (!featured || picks.includes(p.slug)))
   return <section className="my-8" id={searchable ? 'products' : undefined}>
     <h2 className={crop ? 'text-xl font-bold text-forest' : heading}>{featured ? 'Featured seeds' : omit ? 'Related products' : crop || group ? 'Products' : 'All products'}</h2>
-    {searchable && <a href="/shop/#products" id="reset-search" hidden className="underline">Clear search and see all seeds</a>}
+    {searchable && <>
+      <div id="shop-tools" hidden className="mt-4 grid gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-2">
+        <label className="font-bold text-forest">Category
+          <select id="shop-category" className="mt-1 block w-full rounded-xl border border-line bg-canvas p-3 font-normal">
+            <option value="">All categories</option>
+            {Object.entries(groups).map(([id,[name]])=><option value={id} key={id}>{name}</option>)}
+          </select>
+        </label>
+        <label className="font-bold text-forest">Sort by
+          <select id="shop-sort" className="mt-1 block w-full rounded-xl border border-line bg-canvas p-3 font-normal">
+            <option value="">Store order</option><option value="name">Name A–Z</option>
+            <option value="low">Starting price · low to high</option><option value="high">Starting price · high to low</option>
+          </select>
+        </label>
+      </div>
+      <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm"><span id="shop-count" role="status"/>
+        <a href="/shop/#products" id="reset-search" hidden className="font-bold text-leaf underline">Clear all filters</a></div>
+      <aside id="no-results" hidden className="mt-5 rounded-2xl bg-white p-6">
+        <h3 className="text-xl font-bold text-forest">Can’t find your crop?</h3>
+        <p className="my-2">Try another name or category, or ask us which varieties are available.</p>
+        <a className="font-bold text-leaf underline" href="/contact/">Contact Tamim Seeds →</a>
+      </aside>
+    </>}
     <div className={'mt-5 grid gap-4 '+(crop ? '' : 'product-grid sm:grid-cols-2 lg:grid-cols-3')}>
       {list.map(p => <article key={p.url} data-search={p.title+' '+groups[p.group][0]+' '+p.use} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-leaf hover:shadow-lg">
         <a href={p.url} className="flex-1">
