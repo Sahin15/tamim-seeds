@@ -1,6 +1,8 @@
 .mobile-tabs, #mobile-total { display:none }
 [hidden] { display:none !important }
 @media (max-width: 639px) {
+  /* Keep the hosting badge accessible after the footer, clear of the shopping controls. */
+  #nl-badge-frame[style*="height: 64px"] { position:relative !important; display:block; margin-left:auto !important }
   :root { --dock:calc(64px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom:calc(var(--dock) + 82px) }
   body { padding-bottom:var(--dock); -webkit-tap-highlight-color:transparent }
   body:has(#order:not([hidden])) { padding-bottom:calc(var(--dock) + 72px) }
@@ -41,7 +43,7 @@
   [data-row] img { width:48px }
   [data-row] > div:first-of-type { min-width:105px }
   [data-row] button[data-change="remove"] { margin:0; min-height:40px }
-  .checkout-bar { position:fixed; left:0; right:0; bottom:var(--dock); display:flex; gap:8px; justify-content:space-between; align-items:center; background:#1b4332; padding:9px 12px; z-index:40 }
+  .checkout-bar { position:fixed; left:0; right:0; bottom:var(--dock); margin:0; display:flex; gap:8px; justify-content:space-between; align-items:center; background:#1b4332; padding:9px 12px; z-index:40 }
   #mobile-total { display:block; font-size:18px; font-weight:800 }
   #mobile-total::before { content:"Est. total"; display:block; font-size:12px; font-weight:500 }
   #checkout { font-size:15px; padding:12px 10px; flex:1 }
