@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, MessageCircle, Sprout, Phone, MapPin } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MessageCircle, Phone, MapPin } from 'lucide-react'
+import { productPages, ProductLinks, Categories } from './products'
 
 const crops = [
   ['Tomato', 'How will you use your tomatoes?', 'For salads, ask about fruit size and texture. For sauces, ask about flesh and moisture. If you grow in pots, check the mature plant size and whether it needs a stake.'],
@@ -38,7 +39,7 @@ function Chat({ crop, children }) {
 function Navigation({ path }) {
   return <header className="border-b border-line bg-white">
     <div className={frame + ' flex flex-wrap items-center justify-between gap-y-3 py-4'}>
-      <a href="/" className="flex items-center gap-2 font-display text-xl font-extrabold text-forest sm:text-2xl"><Sprout size={30}/>Tamim Seeds</a>
+      <a href="/" aria-label="Tamim Seeds home"><img src="/tamim-seeds.jpg" alt="Tamim Seeds" className="h-24 w-32 object-cover sm:h-28 sm:w-36"/></a>
       <nav aria-label="Main" className="order-last grid w-full grid-cols-3 gap-y-2 border-t border-line pt-3 text-center text-sm font-semibold sm:flex sm:justify-between lg:order-none lg:w-auto lg:gap-6 lg:border-0 lg:pt-0 lg:text-base">
         {Object.entries(menu).map(([url, name]) => <a key={url} href={url} aria-current={path === url ? 'page' : undefined} className="hover:underline aria-[current=page]:font-bold aria-[current=page]:underline decoration-leaf-bright decoration-2 underline-offset-4">{name}</a>)}
       </nav>
@@ -108,7 +109,7 @@ function Home() {
       </div>
     </section>
     <Founder/>
-    <section id="seeds" className={frame + ' py-14'}><h2 className="text-3xl font-bold text-forest">Explore our seeds</h2><Grid/></section>
+    <section id="seeds" className={frame + ' py-14'}><h2 className="text-3xl font-bold text-forest">Explore our seeds</h2><Categories/><a className={link} href="/shop/">View all products <ArrowRight size={18}/></a></section>
   </>
 }
 
@@ -134,6 +135,7 @@ function Crop({ crop }) {
         <p className="mt-2">{buyingQuestions[crop.name]}</p>
       </div>
       <p>Share your district and sowing month to check current varieties, pack sizes and prices.</p>
+      <ProductLinks crop={crop.name}/>
       <Chat crop={crop.name}>Ask about {crop.name.toLowerCase()} seeds</Chat>
       <p><a href="/crop-guide/" className={link}>Compare crop guides</a></p>
     </article>
@@ -182,9 +184,10 @@ function Contact() {
 }
 
 export const pages = {
+  ...productPages,
   '/': ['Seeds for Indian growers', 'Explore Tamim Seeds and meet founder Nur Hasan Mondal.', <Home/>],
   '/our-story/': [owner + ' — Founder and owner', 'Meet Nur Hasan Mondal, his community in Laskarpur, his love of cricket and his plans to export Tamim Seeds to Bangladesh.', <Story/>],
-  '/shop/': ['Seed catalog', 'Compare vegetable and flower seeds and enquire about availability.', <Page heading="Seed catalog" intro="Choose a crop to explore variety options and ask about current prices."><Grid/></Page>],
+  '/shop/': ['Seed catalog', 'Explore vegetable, fruit, herb, flower and field seeds and garden kits.', <Page heading="Seed catalog" intro="Browse by category or select a product to ask about varieties, pack sizes and availability."><Categories/><ProductLinks/><h2 className="mt-14 text-3xl font-bold text-forest">Crop selection guides</h2><Grid/></Page>],
   '/crop-guide/': ['Crop guides', 'Compare six crops for your garden or farm.', <Guides/>],
   '/farmer-support/': ['Farmer support', 'Get help with varieties, pack sizes and sowing questions.', <Support/>],
   '/contact/': ['Contact us', 'Call Tamim Seeds or ask about seeds on WhatsApp.', <Contact/>],
@@ -194,6 +197,7 @@ export const pages = {
 export function render(path) {
   return <><Navigation path={path}/><main>{pages[path][2]}</main>
     <footer id="contact" className="bg-forest-dark px-5 py-12 text-center text-white">
+      <a href="/" className="mx-auto mb-6 block w-40"><img src="/tamim-seeds.jpg" alt="Tamim Seeds, a product of Nur International. Sowing a better tomorrow." className="h-36 w-40 rounded-2xl object-cover"/></a>
       <a href="/our-story/" className="font-display text-xl font-bold text-gold">Founded by {owner}</a>
       <div className="mx-auto my-7 flex max-w-3xl flex-wrap justify-center gap-5">{Object.entries(menu).map(([url,name]) => <a key={url} href={url} className="hover:underline">{name}</a>)}</div>
       <a className="block text-lg font-bold" href={'tel:+' + phone}>+91 6294 478 219</a>

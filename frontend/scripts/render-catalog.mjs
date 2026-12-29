@@ -18,7 +18,8 @@ try {
       if (!pages[href.split('#')[0]]) throw Error('Missing page ' + href)
     }
     for (const [, src] of content.matchAll(/src="(\/[^"]*)"/g)) await access(out + src)
-    const html = shell.replace(/<title>.*?<\/title>/, '<title>' + title + ' | Tamim Seeds</title>')
+    const html = shell.replace('type="image/svg+xml" href="/favicon.svg"', 'type="image/jpeg" href="/tamim-seeds.jpg"')
+      .replace(/<title>.*?<\/title>/, '<title>' + title + ' | Tamim Seeds</title>')
       .replace(/<meta\s+name="description"[^>]+>/, '<meta name="description" content="' + description + '" />')
       .replace('</head>', '<link rel="canonical" href="https://tamimseeds.com' + path + '" /></head>')
       .replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
