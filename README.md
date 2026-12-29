@@ -2,6 +2,8 @@
 
 Premium e-commerce platform for Tamim Seeds (Nur International).
 
+For the frontend-only public catalog, follow the [tamimseeds.com launch plan](docs/launch.md).
+
 ## Project Structure
 
 ```text

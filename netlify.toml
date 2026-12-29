@@ -1,0 +1,17 @@
+[build]
+  base = "frontend"
+  command = "npm run build:static"
+  publish = "dist-static"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/shop"
+  to = "/#seeds"
+  status = 301
+
+[[redirects]]
+  from = "/contact"
+  to = "/#contact"
+  status = 301

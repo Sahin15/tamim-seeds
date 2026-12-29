@@ -39,7 +39,14 @@ function cleanDevOutput() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cleanDevOutput()],
+  plugins: [react(), tailwindcss(), cleanDevOutput(), {
+    name: 'catalog-entry',
+    apply: (_, env) => env.mode === 'catalog',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: html => html.replace('/src/main.jsx', '/src/catalog.jsx'),
+    },
+  }],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
